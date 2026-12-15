@@ -3,7 +3,8 @@ from fastapi import APIRouter, Request, Response
 from app.auth import service
 from app.auth.deps import COOKIE, CurrentUser, set_session_cookie
 from app.auth.models import User
-from app.auth.schemas import SignupIn, SignupStatus, UserOut
+from app.auth.ratelimit import client_address
+from app.auth.schemas import LoginIn, SignupIn, SignupStatus, UserOut
 from app.db import Db
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -24,6 +25,13 @@ async def signup_status(db: Db) -> SignupStatus:
 @router.post("/signup", status_code=201)
 async def signup(details: SignupIn, request: Request, response: Response, db: Db) -> UserOut:
     user = await service.sign_up(db, details)
+    await sign_in_as(db, request, response, user)
+    return UserOut.model_validate(user)
+
+
+@router.post("/login")
+async def login(details: LoginIn, request: Request, response: Response, db: Db) -> UserOut:
+    user = await service.log_in(db, details, client_address(request))
     await sign_in_as(db, request, response, user)
     return UserOut.model_validate(user)
 

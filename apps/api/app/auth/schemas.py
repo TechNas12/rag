@@ -28,6 +28,11 @@ class SignupIn(BaseModel):
     password: NewPassword
 
 
+class LoginIn(BaseModel):
+    identifier: Annotated[str, BeforeValidator(normalise), Field(max_length=320)]
+    password: Annotated[str, Field(max_length=1024)]
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

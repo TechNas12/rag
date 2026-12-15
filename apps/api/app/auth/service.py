@@ -1,14 +1,18 @@
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, exists, func, select
+from sqlalchemy import delete, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.models import Session, User
-from app.auth.schemas import SignupIn
-from app.auth.secrets import hash_password, hash_token, new_token
+from app.auth.ratelimit import begin_attempt, clear_attempts
+from app.auth.schemas import LoginIn, SignupIn
+from app.auth.secrets import hash_password, hash_token, hasher, new_token, verify_password
 from app.errors import AppError
 
 SIGNUP_LOCK = 7_240_001  # arbitrary, but must stay unique among our advisory locks
+
+# Checked when the account doesn't exist, so response time doesn't reveal that.
+DUMMY_HASH = hasher.hash("no account has this password")
 
 
 async def signup_is_open(db: AsyncSession) -> bool:
@@ -28,6 +32,23 @@ async def sign_up(db: AsyncSession, details: SignupIn) -> User:
     )
     db.add(user)
     await db.flush()
+    return user
+
+
+async def find_user(db: AsyncSession, identifier: str) -> User | None:
+    query = select(User).where(or_(User.username == identifier, User.email == identifier))
+    return (await db.execute(query)).scalar_one_or_none()
+
+
+async def log_in(db: AsyncSession, details: LoginIn, address: str) -> User:
+    user = await find_user(db, details.identifier)
+    # One limit per account, whether the person types their username or email.
+    key = user.username if user else details.identifier
+    await begin_attempt(db, key, address)
+    matches = await verify_password(details.password, user.password_hash if user else DUMMY_HASH)
+    if user is None or not matches:
+        raise AppError("bad_credentials", "That username or password isn't right.", 401)
+    await clear_attempts(db, key)
     return user
 
 

@@ -1,6 +1,7 @@
 import asyncio
 import os
 from collections.abc import AsyncIterator
+from dataclasses import asdict, dataclass
 
 import httpx
 import psycopg
@@ -132,3 +133,32 @@ async def raw_post(client, path, *, json, headers) -> httpx.Response:
     del request.headers["Origin"]
     request.headers.update(headers)
     return await client.send(request)
+
+
+@dataclass
+class Account:
+    username: str
+    email: str
+    password: str
+
+
+@pytest.fixture
+async def account(client) -> Account:
+    """An existing account, signed out."""
+    details = Account("sanket", "me@example.com", "correct horse 1")
+    response = await client.post("/api/auth/signup", json=asdict(details))
+    assert response.status_code == 201
+    await client.post("/api/auth/logout")
+    return details
+
+
+@pytest.fixture
+def age_attempts(app):
+    async def age(minutes: int) -> None:
+        async with app.state.engine.begin() as connection:
+            await connection.execute(
+                text("update login_attempts set at = at - make_interval(mins => :minutes)"),
+                {"minutes": minutes},
+            )
+
+    return age
