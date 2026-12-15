@@ -103,3 +103,32 @@ async def app_with_unreachable_db(test_database, unused_tcp_port):
     for server in servers:
         server.close()
         await server.wait_closed()
+
+
+@pytest.fixture
+async def new_client(app) -> AsyncIterator[httpx.AsyncClient]:
+    async with make_client(app) as client:
+        yield client
+
+
+@pytest.fixture
+async def third_client(app) -> AsyncIterator[httpx.AsyncClient]:
+    async with make_client(app) as client:
+        yield client
+
+
+@pytest.fixture
+def count_users(app):
+    async def count() -> int:
+        async with app.state.engine.connect() as connection:
+            return (await connection.execute(text("select count(*) from users"))).scalar_one()
+
+    return count
+
+
+async def raw_post(client, path, *, json, headers) -> httpx.Response:
+    """POST without the Origin header that make_client presets."""
+    request = client.build_request("POST", path, json=json)
+    del request.headers["Origin"]
+    request.headers.update(headers)
+    return await client.send(request)

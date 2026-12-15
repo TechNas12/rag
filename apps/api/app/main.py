@@ -7,9 +7,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from app.auth.routes import router as auth_router
 from app.config import Settings
 from app.db import make_engine
 from app.errors import install_error_handlers
+from app.origin import OriginCheck
 
 
 @asynccontextmanager
@@ -31,6 +33,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = make_engine(settings.database_url)
     app.state.sessions = async_sessionmaker(app.state.engine, expire_on_commit=False)
     install_error_handlers(app)
+    app.add_middleware(OriginCheck, public_origin=settings.public_origin)
+    app.include_router(auth_router)
 
     @app.get("/api/health")
     async def health(request: Request) -> JSONResponse:

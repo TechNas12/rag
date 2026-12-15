@@ -1,0 +1,61 @@
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import delete, exists, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth.models import Session, User
+from app.auth.schemas import SignupIn
+from app.auth.secrets import hash_password, hash_token, new_token
+from app.errors import AppError
+
+SIGNUP_LOCK = 7_240_001  # arbitrary, but must stay unique among our advisory locks
+
+
+async def signup_is_open(db: AsyncSession) -> bool:
+    return not (await db.execute(select(exists(select(User.id))))).scalar_one()
+
+
+async def sign_up(db: AsyncSession, details: SignupIn) -> User:
+    # Sign-ups run one at a time, so two people can't both become the first account.
+    await db.execute(select(func.pg_advisory_xact_lock(SIGNUP_LOCK)))
+    if not await signup_is_open(db):
+        raise AppError("invite_required", "You need an invite link to create an account.", 403)
+    user = User(
+        username=details.username,
+        email=details.email,
+        password_hash=await hash_password(details.password),
+        is_admin=True,
+    )
+    db.add(user)
+    await db.flush()
+    return user
+
+
+async def create_session(db: AsyncSession, user: User, days: int) -> str:
+    raw, token_hash = new_token()
+    now = datetime.now(UTC)
+    await db.execute(delete(Session).where(Session.expires_at < now))
+    db.add(Session(token_hash=token_hash, user_id=user.id, expires_at=now + timedelta(days=days)))
+    await db.flush()
+    return raw
+
+
+async def find_session(db: AsyncSession, raw: str) -> Session | None:
+    query = select(Session).where(
+        Session.token_hash == hash_token(raw), Session.expires_at > datetime.now(UTC)
+    )
+    return (await db.execute(query)).scalar_one_or_none()
+
+
+async def extend_session(db: AsyncSession, session: Session, days: int) -> bool:
+    """Pushes the expiry out at most once a day, to avoid a disk write per request."""
+    full = datetime.now(UTC) + timedelta(days=days)
+    if full - session.expires_at < timedelta(days=1):
+        return False
+    session.expires_at = full
+    await db.commit()
+    return True
+
+
+async def end_session(db: AsyncSession, raw: str) -> None:
+    await db.execute(delete(Session).where(Session.token_hash == hash_token(raw)))

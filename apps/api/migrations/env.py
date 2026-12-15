@@ -1,6 +1,7 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+import app.auth.models  # noqa: F401  registers the tables
 from app.config import Settings
 from app.db import Base
 
