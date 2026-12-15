@@ -5,9 +5,9 @@ SET client_min_messages = warning;
 CREATE EXTENSION IF NOT EXISTS vector;
 DROP TABLE IF EXISTS bench;
 CREATE TABLE bench (id int PRIMARY KEY, space_id int NOT NULL, embedding vector(1024) NOT NULL);
--- "i * 0 +" ties the subquery to each row, so every vector is different.
+-- Using i inside the subquery makes it run per row, so every vector is different.
 INSERT INTO bench
-SELECT i, i % 10, (SELECT array_agg((i * 0 + random() - 0.5)::real) FROM generate_series(1, 1024))::vector
+SELECT i, i % 10, (SELECT array_agg((random() - 0.5 + 0 * g + 0 * i)::real) FROM generate_series(1, 1024) AS g)::vector
 FROM generate_series(1, 20000) AS i;
 SELECT clock_timestamp() AS build_start \gset
 CREATE INDEX ON bench USING hnsw (embedding vector_cosine_ops);

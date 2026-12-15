@@ -19,7 +19,7 @@ for flag in avx avx2 f16c; do
 done
 at_least "Available memory MB" "$(free -m | awk '/^Mem:/ {print $7}')" 2500
 at_least "Free disk GB" "$(df -BG --output=avail / | tail -n 1 | tr -dc '0-9')" 100
-for port in 3010 8010 8443; do
+for port in 3010 8010 8444; do
   if ss -ltnH | awk '{print $4}' | grep -q ":$port$"; then fail "Port $port is in use"; else pass "Port $port is free"; fi
 done
 

@@ -14,7 +14,7 @@
 
 - Memory caps: `web` 256 MB, `api` 448 MB, `db` 512 MB. (`worker`, 1 GB, arrives in Phase 3.)
 - Published ports bind to `127.0.0.1` only: web `3010`, api `8010`. `db` publishes no port.
-- Public address is Tailscale HTTPS on port `8443`: `/` → web, `/api` → api.
+- Public address is Tailscale HTTPS on port `8444`: `/` → web, `/api` → api.
 - Database image: `pgvector/pgvector:1.0.0-pg18-trixie`. From Postgres 18 the volume mounts at `/var/lib/postgresql`.
 - No IP address, hostname, email address or secret in the repo. Real values live in `deploy/.env` and `deploy/secrets/`, both git-ignored.
 - Dependencies come from lock files, and no package version younger than 7 days is accepted (uv `exclude-newer`, pnpm `minimumReleaseAge`). `litellm` is never installed in the app in this phase. It is used only in Task 1's throwaway PageIndex container.
@@ -83,7 +83,7 @@ docs/phase-0-results.md
 | Node and Python images start | `node:24-trixie-slim -v`, `python:3.13-slim-trixie -V` | Exit 0 |
 | Argon2id cost | 19,456 KiB, t=2, p=1 | < 1 s |
 | OCR speed | OCRmyPDF on a generated 3-page, 300 dpi scan, 1 job | INFO: seconds per page |
-| Ports free | `ss -ltn` for 3010, 8010, 8443 | Unused |
+| Ports free | `ss -ltn` for 3010, 8010, 8444 | Unused |
 
 - [ ] **Step 2: Check the script locally.** Run `bash -n deploy/check/check.sh` and `shellcheck` if available. Expected: no output.
 - [ ] **Step 3: Ask Sanket** to approve connecting over SSH, creating `~/projects/rag-check`, and pulling about 2 GB of images.
@@ -91,11 +91,11 @@ docs/phase-0-results.md
 - [ ] **Step 5: Ask, then test path routing** with two `python -m http.server` processes on 3010 and 8010:
 
 ```bash
-tailscale serve --bg --https=8443 http://127.0.0.1:3010
-tailscale serve --bg --https=8443 --set-path=/api http://127.0.0.1:8010/api
+tailscale serve --bg --https=8444 http://127.0.0.1:3010
+tailscale serve --bg --https=8444 --set-path=/api http://127.0.0.1:8010/api
 ```
 
-Expected: `/x` reaches 3010 as `/x`, and `/api/x` reaches 8010 as `/api/x`. The existing service on 443 still works. Then remove only the 8443 entries.
+Expected: `/x` reaches 3010 as `/x`, and `/api/x` reaches 8010 as `/api/x`. Every existing `tailscale serve` entry is unchanged and still works. Then remove only the 8444 entries.
 - [ ] **Step 6: PageIndex with the chosen provider.** Sanket puts the key in a file on the server himself. Index one 30-page text PDF in a 1 GB container, with a `pageindex` release at least 7 days old and a locked `litellm` that isn't 1.82.7, 1.82.8 or 1.107.0. Record peak memory, time, cost and whether the tree matches the contents page. If there's no key yet, mark it "pending, required before Phase 4" and continue.
 - [ ] **Step 7: Clean up and record.** Run `docker compose -p ragcheck down -v`, which removes only this check's volume. Write the numbers to `docs/phase-0-results.md` without host details. If anything failed, stop and revise the design before Task 2.
 - [ ] **Step 8: Commit** `chore: record server compatibility check`.
@@ -416,7 +416,7 @@ test("api gives a readable message when the server is unreachable", async () => 
 - [ ] **Step 2: Validate it.** `docker compose -f deploy/compose.yaml --env-file deploy/.env.example config -q`. Expected: exit 0. Confirm every published port starts with `127.0.0.1:`.
 - [ ] **Step 3: Ask Sanket** to approve adding `~/stacks/rag`, committing it to the stacks repo without secrets, and the two `tailscale serve` entries. Sanket signs the server in to the image registry himself, using a read-only token.
 - [ ] **Step 4: Deploy.** Expected: all services healthy within 3 minutes, and `/api/health` returns `ok` through the Tailscale address.
-- [ ] **Step 5: Check exposure.** From another device on the home Wi-Fi without Tailscale, ports 3010, 8010 and 8443 don't respond. The server's other services still work.
+- [ ] **Step 5: Check exposure.** From another device on the home Wi-Fi without Tailscale, ports 3010, 8010 and 8444 don't respond. The server's other services still work.
 - [ ] **Step 6: Sanket creates the admin account and signs in from his phone.** This is the Phase 1 "done" test.
 - [ ] **Step 7: Check recovery.** Stop `db` for 30 seconds and start it again. Expected: the API reports 503, then recovers by itself. Ask before a full reboot test.
 - [ ] **Step 8: Record idle memory** per service in `docs/phase-0-results.md`, write `docs/deploy.md`, and commit `docs: add deployment guide`.

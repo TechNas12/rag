@@ -35,7 +35,7 @@ flowchart LR
     S[Your scripts]
   end
   subgraph server[Home server - Docker Compose]
-    TS[tailscale serve<br/>HTTPS :8443]
+    TS[tailscale serve<br/>HTTPS :8444]
     W[web<br/>Next.js]
     A[api<br/>FastAPI]
     K[worker<br/>one job at a time]
