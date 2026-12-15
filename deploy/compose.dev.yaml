@@ -1,0 +1,31 @@
+name: rag-dev
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg18-trixie
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag-local-dev
+      POSTGRES_DB: rag
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rag"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    build:
+      context: ../apps/api
+      target: dev
+    environment:
+      DATABASE_URL: postgresql+psycopg://rag:rag-local-dev@db:5432/rag
+      PUBLIC_ORIGIN: http://localhost:3010
+    ports:
+      - "127.0.0.1:8010:8010"
+    volumes:
+      - ../apps/api:/srv
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db:

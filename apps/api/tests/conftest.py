@@ -1,0 +1,105 @@
+import asyncio
+import os
+from collections.abc import AsyncIterator
+
+import httpx
+import psycopg
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
+
+from app.config import Settings
+from app.main import create_app
+
+ORIGIN = "https://testserver"
+ADMIN_URL = make_url(os.environ["DATABASE_URL"])
+TEST_URL = ADMIN_URL.set(database="rag_test")
+
+
+def url_string(url) -> str:
+    return url.render_as_string(hide_password=False)
+
+
+def settings_for(url) -> Settings:
+    return Settings(database_url=url_string(url), public_origin=ORIGIN)
+
+
+def make_client(app) -> httpx.AsyncClient:
+    return httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url=ORIGIN, headers={"Origin": ORIGIN}
+    )
+
+
+@pytest.fixture(scope="session")
+def test_database() -> None:
+    admin = url_string(ADMIN_URL.set(drivername="postgresql"))
+    with psycopg.connect(admin, autocommit=True) as connection:
+        connection.execute("DROP DATABASE IF EXISTS rag_test WITH (FORCE)")
+        connection.execute("CREATE DATABASE rag_test")
+    config = Config("alembic.ini")
+    config.attributes["database_url"] = url_string(TEST_URL)
+    command.upgrade(config, "head")
+
+
+@pytest.fixture
+async def app(test_database):
+    app = create_app(settings_for(TEST_URL))
+    async with app.state.engine.begin() as connection:
+        tables = (
+            await connection.execute(
+                text(
+                    "select tablename from pg_tables "
+                    "where schemaname = 'public' and tablename <> 'alembic_version'"
+                )
+            )
+        ).scalars()
+        names = ", ".join(f'"{name}"' for name in tables)
+        if names:
+            await connection.execute(text(f"truncate {names} restart identity cascade"))
+    yield app
+    await app.state.engine.dispose()
+
+
+@pytest.fixture
+async def client(app) -> AsyncIterator[httpx.AsyncClient]:
+    async with make_client(app) as client:
+        yield client
+
+
+@pytest.fixture
+async def db(app):
+    async with app.state.sessions() as session:
+        yield session
+
+
+@pytest.fixture
+async def app_with_unreachable_db(test_database, unused_tcp_port):
+    """An app whose database address refuses connections until restore_db() is awaited."""
+    app = create_app(settings_for(TEST_URL.set(host="127.0.0.1", port=unused_tcp_port)))
+    servers: list[asyncio.Server] = []
+
+    async def pipe(reader, writer):
+        try:
+            while data := await reader.read(65536):
+                writer.write(data)
+                await writer.drain()
+        except ConnectionError:
+            pass
+        finally:
+            writer.close()
+
+    async def forward(reader, writer):
+        up_reader, up_writer = await asyncio.open_connection(TEST_URL.host, TEST_URL.port or 5432)
+        await asyncio.gather(pipe(reader, up_writer), pipe(up_reader, writer))
+
+    async def restore_db():
+        servers.append(await asyncio.start_server(forward, "127.0.0.1", unused_tcp_port))
+
+    async with make_client(app) as client:
+        yield client, restore_db
+    await app.state.engine.dispose()
+    for server in servers:
+        server.close()
+        await server.wait_closed()
