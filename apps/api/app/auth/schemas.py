@@ -1,5 +1,6 @@
 import re
 import uuid
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, EmailStr, Field
@@ -26,6 +27,17 @@ class SignupIn(BaseModel):
     username: Username
     email: Email
     password: NewPassword
+    invite_token: Annotated[str | None, Field(max_length=200)] = None
+
+
+class ResetIn(BaseModel):
+    token: Annotated[str, Field(max_length=200)]
+    password: NewPassword
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: Annotated[str, Field(max_length=1024)]
+    new_password: NewPassword
 
 
 class LoginIn(BaseModel):
@@ -40,6 +52,25 @@ class UserOut(BaseModel):
     username: str
     email: str
     is_admin: bool
+
+
+class InviteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    created_at: datetime
+    expires_at: datetime
+
+
+class LinkOut(BaseModel):
+    """Contains a secret link, shown once."""
+
+    url: str
+    expires_at: datetime
+
+
+class NewInviteOut(LinkOut):
+    id: uuid.UUID
 
 
 class SignupStatus(BaseModel):

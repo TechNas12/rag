@@ -162,3 +162,56 @@ def age_attempts(app):
             )
 
     return age
+
+
+@pytest.fixture
+async def admin(app, client, account) -> AsyncIterator[httpx.AsyncClient]:
+    async with make_client(app) as admin:
+        body = {"identifier": account.username, "password": account.password}
+        assert (await admin.post("/api/auth/login", json=body)).status_code == 200
+        yield admin
+
+
+@pytest.fixture
+def make_invite(admin):
+    async def make() -> str:
+        response = await admin.post("/api/admin/invites")
+        assert response.status_code == 201
+        return response.json()["url"].split("#invite=")[1]
+
+    return make
+
+
+@pytest.fixture
+async def invite_token(make_invite) -> str:
+    return await make_invite()
+
+
+@pytest.fixture
+async def member(app, make_invite) -> AsyncIterator[httpx.AsyncClient]:
+    """A signed-in account that isn't an admin."""
+    async with make_client(app) as member:
+        body = {
+            "username": "member",
+            "email": "member@example.com",
+            "password": "member password 1",
+            "invite_token": await make_invite(),
+        }
+        assert (await member.post("/api/auth/signup", json=body)).status_code == 201
+        yield member
+
+
+@pytest.fixture
+def make_reset_token(admin, member):
+    async def make() -> str:
+        user_id = (await member.get("/api/auth/me")).json()["id"]
+        response = await admin.post(f"/api/admin/users/{user_id}/reset-link")
+        assert response.status_code == 201
+        return response.json()["url"].split("#token=")[1]
+
+    return make
+
+
+@pytest.fixture
+async def member_reset_token(make_reset_token) -> str:
+    return await make_reset_token()

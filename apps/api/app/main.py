@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from app.auth.admin import router as admin_router
 from app.auth.routes import router as auth_router
 from app.config import Settings
 from app.db import make_engine
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handlers(app)
     app.add_middleware(OriginCheck, public_origin=settings.public_origin)
     app.include_router(auth_router)
+    app.include_router(admin_router)
 
     @app.get("/api/health")
     async def health(request: Request) -> JSONResponse:

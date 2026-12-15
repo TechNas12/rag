@@ -1,14 +1,18 @@
+import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.models import Session, User
+from app.auth.models import Invite, PasswordReset, Session, User
 from app.auth.ratelimit import begin_attempt, clear_attempts
 from app.auth.schemas import LoginIn, SignupIn
 from app.auth.secrets import hash_password, hash_token, hasher, new_token, verify_password
 from app.errors import AppError
 
+INVITE_LIFETIME = timedelta(days=7)
+RESET_LIFETIME = timedelta(hours=1)
 SIGNUP_LOCK = 7_240_001  # arbitrary, but must stay unique among our advisory locks
 
 # Checked when the account doesn't exist, so response time doesn't reveal that.
@@ -20,19 +24,116 @@ async def signup_is_open(db: AsyncSession) -> bool:
 
 
 async def sign_up(db: AsyncSession, details: SignupIn) -> User:
-    # Sign-ups run one at a time, so two people can't both become the first account.
+    """Creates the account and uses up the invite in one transaction."""
+    # Sign-ups run one at a time, so two people can't both become the first account,
+    # share one invite, or take the same name.
     await db.execute(select(func.pg_advisory_xact_lock(SIGNUP_LOCK)))
-    if not await signup_is_open(db):
-        raise AppError("invite_required", "You need an invite link to create an account.", 403)
+    is_first = await signup_is_open(db)
+    if not is_first:
+        await use_invite(db, details.invite_token)
+    if await find_user(db, details.username):
+        raise AppError("username_taken", "That username is already taken.", 409)
+    if await find_user(db, details.email):
+        raise AppError("email_taken", "An account with that email already exists.", 409)
     user = User(
         username=details.username,
         email=details.email,
         password_hash=await hash_password(details.password),
-        is_admin=True,
+        is_admin=is_first,
     )
     db.add(user)
     await db.flush()
     return user
+
+
+async def use_invite(db: AsyncSession, raw: str | None) -> None:
+    if raw is None:
+        raise AppError("invite_required", "You need an invite link to create an account.", 403)
+    query = (
+        delete(Invite)
+        .where(Invite.token_hash == hash_token(raw), Invite.expires_at > datetime.now(UTC))
+        .returning(Invite.id)
+    )
+    if (await db.execute(query)).scalar_one_or_none() is None:
+        raise AppError(
+            "invite_invalid",
+            "This invite link has expired or was already used. Ask for a new one.",
+            410,
+        )
+
+
+async def create_invite(db: AsyncSession) -> tuple[Invite, str]:
+    raw, token_hash = new_token()
+    invite = Invite(token_hash=token_hash, expires_at=datetime.now(UTC) + INVITE_LIFETIME)
+    db.add(invite)
+    await db.flush()
+    return invite, raw
+
+
+async def open_invites(db: AsyncSession) -> Sequence[Invite]:
+    query = select(Invite).where(Invite.expires_at > datetime.now(UTC)).order_by(Invite.created_at)
+    return (await db.execute(query)).scalars().all()
+
+
+async def cancel_invite(db: AsyncSession, invite_id: uuid.UUID) -> None:
+    query = delete(Invite).where(Invite.id == invite_id).returning(Invite.id)
+    if (await db.execute(query)).scalar_one_or_none() is None:
+        raise AppError("not_found", "That invite no longer exists.", 404)
+
+
+async def all_users(db: AsyncSession) -> Sequence[User]:
+    return (await db.execute(select(User).order_by(User.created_at))).scalars().all()
+
+
+async def get_user(db: AsyncSession, user_id: uuid.UUID) -> User:
+    user = await db.get(User, user_id)
+    if user is None:
+        raise AppError("not_found", "That person doesn't have an account.", 404)
+    return user
+
+
+def reset_url(origin: str, raw: str) -> str:
+    # Browsers don't send the part after "#", so the token stays out of server logs.
+    return f"{origin}/reset#token={raw}"
+
+
+async def create_reset(db: AsyncSession, user: User) -> tuple[str, datetime]:
+    raw, token_hash = new_token()
+    expires_at = datetime.now(UTC) + RESET_LIFETIME
+    await db.merge(PasswordReset(user_id=user.id, token_hash=token_hash, expires_at=expires_at))
+    return raw, expires_at
+
+
+async def reset_password(db: AsyncSession, raw: str, password: str) -> None:
+    query = (
+        delete(PasswordReset)
+        .where(
+            PasswordReset.token_hash == hash_token(raw),
+            PasswordReset.expires_at > datetime.now(UTC),
+        )
+        .returning(PasswordReset.user_id)
+    )
+    user_id = (await db.execute(query)).scalar_one_or_none()
+    if user_id is None:
+        raise AppError(
+            "reset_invalid",
+            "This reset link has expired or was already used. Ask for a new one.",
+            410,
+        )
+    user = await get_user(db, user_id)
+    user.password_hash = await hash_password(password)
+    await db.execute(delete(Session).where(Session.user_id == user.id))
+    await clear_attempts(db, user.username)
+
+
+async def change_password(
+    db: AsyncSession, user: User, current: str, new: str, session_raw: str
+) -> None:
+    if not await verify_password(current, user.password_hash):
+        raise AppError("wrong_password", "Your current password isn't right.", 403)
+    user.password_hash = await hash_password(new)
+    others = Session.token_hash != hash_token(session_raw)
+    await db.execute(delete(Session).where(Session.user_id == user.id, others))
 
 
 async def find_user(db: AsyncSession, identifier: str) -> User | None:
