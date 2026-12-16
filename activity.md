@@ -18,3 +18,5 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 08:00:04 IST: fixed alembic.ini (the migration command couldn't find the app) and wrote the browser test for accounts
 - 2026-12-16 08:01:43 IST: ran all web checks: unit tests, type check and the browser journey
 - 2026-12-16 08:02:05 IST: committed the plan files (8d42180) and the account screens (869ed71); the 63 API tests were run again
+- 2026-12-16 08:02:26 IST: started the app on this PC at localhost:3010 and sent Sanket screenshots
+- 2026-12-16 08:06:05 IST: scanned the project history and found no real keys, server addresses or hostnames; gh isn't installed; git is signed in to GitHub; checked for an existing rag repository
