@@ -6,6 +6,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 - Full design, with diagrams: [docs/superpowers/specs/2026-12-15-rag-workspace-design.md](docs/superpowers/specs/2026-12-15-rag-workspace-design.md)
 - Detailed tasks for phases 0 and 1: [docs/superpowers/plans/2026-12-15-phase-0-1-foundation.md](docs/superpowers/plans/2026-12-15-phase-0-1-foundation.md)
 - Detailed tasks for phase 2: [docs/superpowers/plans/2026-12-16-phase-2-spaces-and-keys.md](docs/superpowers/plans/2026-12-16-phase-2-spaces-and-keys.md)
+- Detailed tasks for phase 3: [docs/superpowers/plans/2026-12-16-phase-3-documents-and-answers.md](docs/superpowers/plans/2026-12-16-phase-3-documents-and-answers.md)
 - Server check results: [docs/phase-0-results.md](docs/phase-0-results.md)
 - Everything done so far, with times: [activity.md](activity.md)
 
@@ -35,7 +36,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | 0. Server check | Proof that the server can run this | Done, except two checks listed below |
 | 1. Foundation | Accounts, sign-in, deployment | In progress |
 | 2. Spaces and keys | Provider connections, spaces, all settings | Built on branch `phase-2-spaces`; tried with a real OpenAI key |
-| 3. First usable version | Add text documents, ask questions, cited answers, "How this answer was found" | Not started |
+| 3. First usable version | Add text documents, ask questions, cited answers, "How this answer was found" | Planned in detail |
 | 4. Smart search | Method chosen per document, PageIndex trees, Deep mode | Not started |
 | 5. Media | Scans, images, audio, video, timestamps | Not started |
 | 6. Finish | App API keys, evaluation report, README | Not started |
