@@ -26,9 +26,11 @@ REFUSALS = {
 class ProviderError(Exception):
     """The message is safe to show: it never contains the key."""
 
-    def __init__(self, message: str, status: int | None = None) -> None:
+    def __init__(self, message: str, status: int | None = None, *, temporary: bool = False) -> None:
         super().__init__(message)
         self.status = status
+        # Whether the same request may work a little later.
+        self.temporary = temporary or status in (408, 429) or (status or 0) >= 500
 
 
 def is_public(address: str) -> bool:
@@ -138,9 +140,11 @@ class ProviderClient:
                     if len(raw) > SIZE_LIMIT:
                         raise ProviderError("The provider's reply was too large.")
         except (TimeoutError, httpx.TimeoutException) as error:
-            raise ProviderError("The provider took too long to answer.") from error
+            raise ProviderError("The provider took too long to answer.", temporary=True) from error
         except (httpx.HTTPError, httpx.InvalidURL) as error:
-            raise ProviderError("Can't reach the provider. Check the address.") from error
+            raise ProviderError(
+                "Can't reach the provider. Check the address.", temporary=True
+            ) from error
         return self._read(response.status_code, bytes(raw))
 
     def _read(self, status: int, raw: bytes) -> dict[str, Any]:

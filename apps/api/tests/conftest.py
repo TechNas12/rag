@@ -13,7 +13,9 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 from app.config import Settings
+from app.ingestion.pipeline import claim, process_document
 from app.main import create_app
+from app.services import Services
 
 ORIGIN = "https://testserver"
 ADMIN_URL = make_url(os.environ["DATABASE_URL"])
@@ -247,8 +249,10 @@ class FakeProvider:
         if path in self.replies:
             return self.replies[path]
         if path == "/embeddings":
-            size = json.loads(request.content).get("dimensions", 1536)
-            return httpx.Response(200, json={"data": [{"embedding": [0.1] * size}]})
+            body = json.loads(request.content)
+            numbers = [0.1] * body.get("dimensions", 1536)
+            data = [{"index": place, "embedding": numbers} for place in range(len(body["input"]))]
+            return httpx.Response(200, json={"data": data})
         if path == "/audio/transcriptions":
             return httpx.Response(200, json={"text": ""})
         body = json.loads(request.content)
@@ -298,3 +302,21 @@ def upload(admin, space):
         return finished.json()["document"]
 
     return send
+
+
+@pytest.fixture
+def services(app, provider) -> Services:
+    return Services(
+        app.state.sessions, app.state.files, app.state.keys, app.state.provider_transport
+    )
+
+
+@pytest.fixture
+def prepare(services):
+    """Does the worker's job for everything that is waiting."""
+
+    async def run() -> None:
+        while document_id := await claim(services.sessions):
+            await process_document(services, document_id)
+
+    return run

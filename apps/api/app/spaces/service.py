@@ -1,11 +1,16 @@
 import uuid
 
+import httpx
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.connections.service import all_connections
+from app.auth.models import User
+from app.connections.models import Connection
+from app.connections.service import all_connections, open_key
+from app.crypto import KeyBox
 from app.errors import AppError
+from app.providers.client import ProviderClient
 from app.spaces.models import Space, SpaceModel
 from app.spaces.schemas import (
     ModelChoice,
@@ -105,6 +110,29 @@ async def create(db: AsyncSession, user_id: uuid.UUID, body: SpaceIn) -> Space:
     db.add(space)
     await save(db)
     return space
+
+
+async def model_for(
+    db: AsyncSession,
+    space: Space,
+    role: Role,
+    keys: KeyBox,
+    transport: httpx.AsyncBaseTransport | None,
+) -> tuple[ProviderClient, str]:
+    """The model this space uses for one kind of work, and the way to call it."""
+    use = next((use for use in space.models if use.role == role), None)
+    if use is None:
+        kind = {"chat": "an answering", "embedding": "an embedding"}.get(role, f"a {role}")
+        raise AppError("no_model", f"Choose {kind} model in this space's settings first.", 409)
+    connection = await db.get_one(Connection, use.connection_id)
+    owner = await db.get_one(User, space.user_id)
+    client = ProviderClient(
+        connection.base_url,
+        open_key(connection, keys),
+        allow_private=owner.is_admin,
+        transport=transport,
+    )
+    return client, use.model
 
 
 async def change(

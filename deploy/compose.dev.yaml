@@ -17,18 +17,32 @@ services:
     build:
       context: ../apps/api
       target: dev
-    environment:
+    environment: &env
       DATABASE_URL: postgresql+psycopg://rag:rag-local-dev@db:5432/rag
       PUBLIC_ORIGIN: http://localhost:3010
       # Put your own in deploy/.env before saving a real provider key.
       MASTER_KEY: "${MASTER_KEY:-0000000000000000000000000000000000000000000000000000000000000000}"
       API_DOCS: "true"
+      MIN_FREE_GB: 5
     ports:
       - "127.0.0.1:8010:8010"
     volumes:
       - ../apps/api:/srv
-    depends_on:
+      - data:/data
+    depends_on: &after_db
       db:
         condition: service_healthy
+  # Prepares documents. It doesn't notice code changes: run ./dev.sh restart worker
+  worker:
+    build:
+      context: ../apps/api
+      target: dev
+    command: ["python", "-m", "app.worker"]
+    environment: *env
+    volumes:
+      - ../apps/api:/srv
+      - data:/data
+    depends_on: *after_db
 volumes:
   db:
+  data:

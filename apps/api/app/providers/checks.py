@@ -11,11 +11,9 @@ from typing import Any, Literal
 import httpx
 
 from app.providers.client import ProviderClient, ProviderError
+from app.providers.embedding import DIMENSIONS, embed_texts
 
 Check = Literal["chat", "tools", "embedding", "transcription", "vision"]
-
-# Every stored passage has this many numbers, so one index serves all of them.
-DIMENSIONS = 1024
 
 OPEN_PAGE = {
     "type": "function",
@@ -102,22 +100,7 @@ async def check_tools(client: ProviderClient, model: str) -> str:
 
 
 async def check_embedding(client: ProviderClient, model: str) -> str:
-    body = {"model": model, "input": ["A short test sentence."]}
-    try:
-        reply = await client.post_json("/embeddings", body | {"dimensions": DIMENSIONS})
-    except ProviderError as error:
-        if error.status not in (400, 422):
-            raise
-        # Models with one fixed size refuse to be asked for a size. Theirs may still be right.
-        reply = await client.post_json("/embeddings", body)
-    numbers = first(reply.get("data")).get("embedding")
-    if not isinstance(numbers, list) or not numbers:
-        raise ProviderError("The model returned no embedding.")
-    if len(numbers) != DIMENSIONS:
-        raise ProviderError(
-            f"This model gives {len(numbers):,} numbers for each passage, and this app needs "
-            f"{DIMENSIONS:,}. Choose another embedding model."
-        )
+    await embed_texts(client, model, ["A short test sentence."])
     return f"Gives {DIMENSIONS:,} numbers for each passage, as needed."
 
 
