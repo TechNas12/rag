@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     # Locks the provider keys in the database. Losing it means typing those keys again.
     master_key: SecretStr
     session_days: int = 30
+    # Uploaded files are kept in a folder here.
+    data_dir: Path = Path("/data")
+    max_file_mb: int = 200
+    # Uploads stop while less than this is free, so the disk never fills up.
+    min_free_gb: int = 20
     # For development only: the page at /api/docs runs scripts from another site.
     api_docs: bool = False
 

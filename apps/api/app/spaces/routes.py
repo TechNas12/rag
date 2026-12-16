@@ -1,9 +1,11 @@
 import uuid
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
+from sqlalchemy import select
 
 from app.auth.deps import CurrentUser
 from app.db import Db
+from app.documents.models import Document
 from app.spaces import service
 from app.spaces.schemas import SpaceIn, SpaceOut, SpacePatch
 
@@ -33,6 +35,10 @@ async def change_space(
 
 
 @router.delete("/{space_id}", status_code=204)
-async def delete_space(space_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
-    await db.delete(await service.get_space(db, user.id, space_id))
+async def delete_space(space_id: uuid.UUID, user: CurrentUser, request: Request, db: Db) -> None:
+    space = await service.get_space(db, user.id, space_id)
+    documents = list(await db.scalars(select(Document.id).where(Document.space_id == space_id)))
+    await db.delete(space)
     await db.commit()
+    for document_id in documents:
+        request.app.state.files.remove(document_id)

@@ -24,8 +24,14 @@ def url_string(url) -> str:
     return url.render_as_string(hide_password=False)
 
 
-def settings_for(url) -> Settings:
-    return Settings(database_url=url_string(url), public_origin=ORIGIN, master_key="5a" * 32)
+def settings_for(url, data_dir="/tmp/rag-tests") -> Settings:  # noqa: S108
+    return Settings(
+        database_url=url_string(url),
+        public_origin=ORIGIN,
+        master_key="5a" * 32,
+        data_dir=data_dir,
+        min_free_gb=0,
+    )
 
 
 def make_client(app) -> httpx.AsyncClient:
@@ -46,8 +52,8 @@ def test_database() -> None:
 
 
 @pytest.fixture
-async def app(test_database):
-    app = create_app(settings_for(TEST_URL))
+async def app(test_database, tmp_path):
+    app = create_app(settings_for(TEST_URL, tmp_path))
     async with app.state.engine.begin() as connection:
         tables = (
             await connection.execute(
@@ -266,3 +272,29 @@ async def connection(admin, provider) -> dict:
     response = await admin.post("/api/connections", json=CONNECTION)
     assert response.status_code == 201, response.text
     return response.json()
+
+
+@pytest.fixture
+async def space(admin, connection) -> dict:
+    response = await admin.post("/api/spaces", json={"name": "Flat", "description": "Lease"})
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+@pytest.fixture
+def upload(admin, space):
+    """Sends a whole file the way the browser does, and returns the document."""
+
+    async def send(name: str, content: bytes, client=None) -> dict:
+        client = client or admin
+        body = {"name": name, "size": len(content)}
+        started = await client.post(f"/api/spaces/{space['id']}/documents", json=body)
+        assert started.status_code == 201, started.text
+        path = f"/api/documents/{started.json()['id']}"
+        sent = await client.put(f"{path}/upload?offset=0", content=content)
+        assert sent.status_code == 200, sent.text
+        finished = await client.post(f"{path}/finish")
+        assert finished.status_code == 200, finished.text
+        return finished.json()["document"]
+
+    return send

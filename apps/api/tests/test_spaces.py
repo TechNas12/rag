@@ -8,13 +8,6 @@ from app.spaces.schemas import KEYWORD_LANGUAGES, SpaceSettings
 from tests.conftest import CONNECTION
 
 
-@pytest.fixture
-async def space(admin, connection) -> dict:
-    response = await admin.post("/api/spaces", json={"name": "Flat", "description": "Lease"})
-    assert response.status_code == 201, response.text
-    return response.json()
-
-
 def path(space) -> str:
     return f"/api/spaces/{space['id']}"
 

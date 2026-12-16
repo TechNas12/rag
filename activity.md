@@ -58,3 +58,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 15:20:59 IST: Sanket found the app's design lifeless; redesigned every signed-in and sign-in screen in the landing page's look (folders, stone panels, the question's route, picture choices in settings); tests and both browser journeys on production images pass
 - 2026-12-16 15:46:33 IST: at Sanket's request, replaced the model dropdown with default models for each provider, typed names and a prompt to copy; made the app's background much fainter; a model that isn't allowed no longer blames the key; tools check handles GPT-6 Luna; all tests and both browser journeys on production images pass
 - 2026-12-16 16:55:11 IST: confirmed phase 2 is fully committed; wrote the detailed plan for phase 3 (documents, search, cited answers)
+- 2026-12-16 17:01:18 IST: Sanket approved phase 3; on branch phase-3-documents, built uploading in parts and listing documents; 220 API tests pass
