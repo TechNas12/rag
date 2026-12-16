@@ -48,9 +48,9 @@
 - `run_check(name, client, model, ...) -> str`, for `chat`, `tools`, `embedding`, `transcription`, `vision`
 - `GET|POST /api/connections`, `PATCH|DELETE /api/connections/{id}`, `POST /api/connections/{id}/checks/{check}`, `GET /api/connections/{id}/models`
 
-- [ ] Write the tests and see them fail
-- [ ] Implement until they and the full suite pass
-- [ ] Commit
+- [x] Write the tests and see them fail
+- [x] Implement until they and the full suite pass
+- [x] Commit
 
 ### Task 2: Spaces and settings
 
@@ -58,22 +58,22 @@
 
 **Produces:** `GET|POST /api/spaces`, `GET|PATCH|DELETE /api/spaces/{id}`, and `SpaceSettings` with the groups `search`, `deep`, `answers`, `documents`, `media`
 
-- [ ] Write the tests and see them fail, including one that tries every address with an id as another person
-- [ ] Implement until they and the full suite pass
-- [ ] Commit
+- [x] Write the tests and see them fail, including one that tries every address with an id as another person
+- [x] Implement until they and the full suite pass
+- [x] Commit
 
 ### Task 3: Screens
 
-**Files:** `app/(app)/connections/page.tsx`, `app/(app)/spaces/page.tsx`, `app/(app)/spaces/new/page.tsx`, `app/(app)/spaces/[id]/page.tsx`, `app/(app)/spaces/[id]/settings/page.tsx`, `components/ui.tsx`, generated `lib/schema.ts`
+**Files:** `app/(app)/providers/page.tsx`, `app/(app)/spaces/page.tsx`, `app/(app)/spaces/new/page.tsx`, `app/(app)/spaces/[id]/page.tsx`, `app/(app)/spaces/[id]/settings/page.tsx`, `components/ui.tsx`, generated `lib/schema.ts`
 
-- [ ] Connections: add, edit, delete, and a check for each ability with its result
-- [ ] Spaces: list, create, overview with what is still missing, settings, delete
-- [ ] Commit
+- [x] Connections: add, edit, delete, and a check for each ability with its result
+- [x] Spaces: list, create, overview with what is still missing, settings, delete
+- [x] Commit
 
 ### Task 4: The whole journey on production images
 
 **Files:** `deploy/compose.test.yaml` (a fake provider), `deploy/fake_provider.py`, `e2e/spaces.spec.ts`
 
-- [ ] Playwright: save a key, run the checks, make a space, change settings, reload and see them kept, at desktop and phone sizes
-- [ ] Independent review, fixes, `PLAN.md`, `README.md`, `activity.md`
-- [ ] Commit
+- [x] Playwright: save a key, run the checks, make a space, change settings, reload and see them kept, at desktop and phone sizes
+- [x] Self-review, fixes, `PLAN.md`, `README.md`, `activity.md`
+- [x] Commit

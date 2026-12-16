@@ -122,6 +122,22 @@ async def test_a_slow_provider_is_given_up_on():
         await client.get_json("/models")
 
 
+async def test_anthropic_gets_the_key_where_each_address_expects_it():
+    def reply(request):
+        return httpx.Response(
+            200, json={"sent": sorted(set(request.headers) & {"authorization", "x-api-key"})}
+        )
+
+    client = ProviderClient(
+        "https://api.anthropic.com/v1",
+        KEY,
+        allow_private=False,
+        transport=httpx.MockTransport(reply),
+    )
+    assert await client.get_json("/models") == {"sent": ["x-api-key"]}
+    assert await client.post_json("/chat/completions", {}) == {"sent": ["authorization"]}
+
+
 async def test_no_key_means_no_authorization_header():
     def reply(request):
         return httpx.Response(200, json={"sent": "authorization" in request.headers})

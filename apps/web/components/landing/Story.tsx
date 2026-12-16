@@ -52,6 +52,7 @@ export function Story({ opening, closing }: { opening: ReactNode; closing: React
 
     /** Moves the page's own words in step with the model. */
     function onMoment(moment: number) {
+      if (gone) return; // the visitor left while the scene was loading
       const leaving = step(moment, 0.25, 0.6);
       const arriving = step(moment, 12.95, 0.6);
       first.current!.style.setProperty("--apart", String(leaving));

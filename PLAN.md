@@ -5,6 +5,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 
 - Full design, with diagrams: [docs/superpowers/specs/2026-12-15-rag-workspace-design.md](docs/superpowers/specs/2026-12-15-rag-workspace-design.md)
 - Detailed tasks for phases 0 and 1: [docs/superpowers/plans/2026-12-15-phase-0-1-foundation.md](docs/superpowers/plans/2026-12-15-phase-0-1-foundation.md)
+- Detailed tasks for phase 2: [docs/superpowers/plans/2026-12-16-phase-2-spaces-and-keys.md](docs/superpowers/plans/2026-12-16-phase-2-spaces-and-keys.md)
 - Server check results: [docs/phase-0-results.md](docs/phase-0-results.md)
 - Everything done so far, with times: [activity.md](activity.md)
 
@@ -22,6 +23,8 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | Name | "Sourcebook" is a placeholder |
 | Addresses | `/` is a public landing page, `/spaces` is the signed-in home. Signing in leads to `/spaces` |
 | 3D model | The landing page is one scroll-driven 3D story, drawn with three.js: scattered documents gather, are cut into passages, become points, go to the AI and end as an answer, with the sentences standing inside the scene. Its timing is in `apps/web/lib/model/timeline.ts`. On branch `landing-page`, to be merged to `main` later |
+| Provider addresses | Anyone can use `https` on the public internet. Only the admin can use `http` or the home network |
+| Master key | Locks provider keys. 64 hex characters in `MASTER_KEY`, kept outside the database and the repo |
 | Passwords | At least 8 characters (128 at most), with no rules about which ones |
 
 ## Phases
@@ -30,7 +33,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 |---|---|---|
 | 0. Server check | Proof that the server can run this | Done, except two checks listed below |
 | 1. Foundation | Accounts, sign-in, deployment | In progress |
-| 2. Spaces and keys | Provider connections, spaces, all settings | Not started |
+| 2. Spaces and keys | Provider connections, spaces, all settings | Built on branch `phase-2-spaces`; a real provider key is still to be tried |
 | 3. First usable version | Add text documents, ask questions, cited answers, "How this answer was found" | Not started |
 | 4. Smart search | Method chosen per document, PageIndex trees, Deep mode | Not started |
 | 5. Media | Scans, images, audio, video, timestamps | Not started |
@@ -47,9 +50,17 @@ searches, and can open any answer to see how it was found. It runs on the home s
 - [x] Independent review, then merge to `main`, which publishes the images
 - [ ] Deploy to the server. Postponed by Sanket on 2026-12-16; the app runs on their PC until then. Ask first
 
+## Phase 2 tasks
+
+- [x] Provider connections: encrypted keys, and a check for each ability
+- [x] Spaces, their settings and their models
+- [x] Screens for both, tested on production images with a fake provider
+- [ ] Sanket saves a real key and runs the checks
+
 ## Still to check
 
 - Tailscale port 8444 sending `/` to the web app and `/api` to the API. Needs Sanket's OK, before deploying
+- On deployment: the server needs its own `master_key` secret
 - PageIndex with the chosen provider. Needs a provider key, before phase 4
 
 ## Small fixes left from the phase 1 review

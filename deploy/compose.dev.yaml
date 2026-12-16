@@ -20,7 +20,8 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://rag:rag-local-dev@db:5432/rag
       PUBLIC_ORIGIN: http://localhost:3010
-      MASTER_KEY: "0000000000000000000000000000000000000000000000000000000000000000" # not for real use
+      # Put your own in deploy/.env before saving a real provider key.
+      MASTER_KEY: "${MASTER_KEY:-0000000000000000000000000000000000000000000000000000000000000000}"
       API_DOCS: "true"
     ports:
       - "127.0.0.1:8010:8010"

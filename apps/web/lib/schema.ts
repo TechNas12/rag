@@ -192,6 +192,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connections */
+        get: operations["list_connections_api_connections_get"];
+        put?: never;
+        /** Create Connection */
+        post: operations["create_connection_api_connections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Connection */
+        delete: operations["delete_connection_api_connections__connection_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Connection */
+        patch: operations["change_connection_api_connections__connection_id__patch"];
+        trace?: never;
+    };
+    "/api/connections/{connection_id}/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connection Models */
+        get: operations["list_connection_models_api_connections__connection_id__models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections/{connection_id}/checks/{check}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Connection */
+        post: operations["check_connection_api_connections__connection_id__checks__check__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Spaces */
+        get: operations["list_spaces_api_spaces_get"];
+        put?: never;
+        /** Create Space */
+        post: operations["create_space_api_spaces_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{space_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Space */
+        get: operations["get_space_api_spaces__space_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Space */
+        delete: operations["delete_space_api_spaces__space_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Space */
+        patch: operations["change_space_api_spaces__space_id__patch"];
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -213,12 +320,182 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnswerSettings */
+        AnswerSettings: {
+            /**
+             * Strict
+             * @default true
+             */
+            strict: boolean;
+            /**
+             * Style
+             * @default balanced
+             * @enum {string}
+             */
+            style: "short" | "balanced" | "detailed";
+            /**
+             * Language
+             * @default
+             */
+            language: string;
+            /**
+             * Instructions
+             * @default
+             */
+            instructions: string;
+            /**
+             * History
+             * @default 10
+             */
+            history: number;
+        };
         /** ChangePasswordIn */
         ChangePasswordIn: {
             /** Current Password */
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /** CheckResult */
+        CheckResult: {
+            /** Ok */
+            ok: boolean;
+            /** Message */
+            message: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /** ConnectionIn */
+        ConnectionIn: {
+            /** Chat Model */
+            chat_model?: string | null;
+            /** Embedding Model */
+            embedding_model?: string | null;
+            /** Transcription Model */
+            transcription_model?: string | null;
+            /** Vision Model */
+            vision_model?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Preset
+             * @enum {string}
+             */
+            preset: "openrouter" | "openai" | "anthropic" | "gemini" | "custom";
+            /** Base Url */
+            base_url?: string | null;
+            /** Api Key */
+            api_key?: string | null;
+        };
+        /** ConnectionOut */
+        ConnectionOut: {
+            /** Chat Model */
+            chat_model?: string | null;
+            /** Embedding Model */
+            embedding_model?: string | null;
+            /** Transcription Model */
+            transcription_model?: string | null;
+            /** Vision Model */
+            vision_model?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Preset
+             * @enum {string}
+             */
+            preset: "openrouter" | "openai" | "anthropic" | "gemini" | "custom";
+            /** Base Url */
+            base_url: string;
+            /** Key Hint */
+            key_hint: string | null;
+            /** Checks */
+            checks: {
+                [key: string]: components["schemas"]["CheckResult"];
+            };
+        };
+        /**
+         * ConnectionPatch
+         * @description Only what is sent is changed. Leaving the key out keeps the saved one.
+         */
+        ConnectionPatch: {
+            /** Chat Model */
+            chat_model?: string | null;
+            /** Embedding Model */
+            embedding_model?: string | null;
+            /** Transcription Model */
+            transcription_model?: string | null;
+            /** Vision Model */
+            vision_model?: string | null;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Base Url
+             * @default
+             */
+            base_url: string;
+            /** Api Key */
+            api_key?: string | null;
+        };
+        /** DeepSettings */
+        DeepSettings: {
+            /**
+             * Max Steps
+             * @default 6
+             */
+            max_steps: number;
+            /**
+             * Time Limit
+             * @default 60
+             */
+            time_limit: number;
+            /**
+             * Token Limit
+             * @default 60000
+             */
+            token_limit: number;
+        };
+        /** DocumentSettings */
+        DocumentSettings: {
+            /**
+             * Strategy
+             * @default auto
+             * @enum {string}
+             */
+            strategy: "auto" | "tree" | "section" | "slide" | "table" | "transcript" | "visual";
+            /**
+             * Chunk Tokens
+             * @default 500
+             */
+            chunk_tokens: number;
+            /**
+             * Chunk Overlap
+             * @default 50
+             */
+            chunk_overlap: number;
+            /**
+             * Scan Languages
+             * @default [
+             *       "eng"
+             *     ]
+             */
+            scan_languages: ("eng" | "hin" | "mar" | "guj" | "ben" | "tam" | "tel" | "kan" | "fra" | "deu" | "spa" | "por" | "ita")[];
+            /**
+             * Keyword Language
+             * @default english
+             * @enum {string}
+             */
+            keyword_language: "simple" | "english" | "hindi" | "tamil" | "french" | "german" | "spanish" | "portuguese" | "italian";
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -263,6 +540,39 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MediaSettings */
+        MediaSettings: {
+            /**
+             * Send Images
+             * @default false
+             */
+            send_images: boolean;
+            /**
+             * Max Frames
+             * @default 60
+             */
+            max_frames: number;
+            /**
+             * Keep Originals
+             * @default true
+             */
+            keep_originals: boolean;
+        };
+        /** ModelChoice */
+        ModelChoice: {
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /** Model */
+            model: string;
+        };
+        /** ModelsOut */
+        ModelsOut: {
+            /** Models */
+            models: string[];
+        };
         /** NewInviteOut */
         NewInviteOut: {
             /** Url */
@@ -285,6 +595,35 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** SearchSettings */
+        SearchSettings: {
+            /**
+             * Mode
+             * @default auto
+             * @enum {string}
+             */
+            mode: "auto" | "quick" | "deep";
+            /**
+             * Keyword Share
+             * @default 50
+             */
+            keyword_share: number;
+            /**
+             * Passages
+             * @default 8
+             */
+            passages: number;
+            /**
+             * Rerank
+             * @default false
+             */
+            rerank: boolean;
+            /**
+             * Min Relevance
+             * @default 0
+             */
+            min_relevance: number;
+        };
         /** SignupIn */
         SignupIn: {
             /** Username */
@@ -303,6 +642,148 @@ export interface components {
         SignupStatus: {
             /** Open */
             open: boolean;
+        };
+        /** SpaceIn */
+        SpaceIn: {
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+        };
+        /** SpaceModels */
+        SpaceModels: {
+            chat?: components["schemas"]["ModelChoice"] | null;
+            helper?: components["schemas"]["ModelChoice"] | null;
+            embedding?: components["schemas"]["ModelChoice"] | null;
+            transcription?: components["schemas"]["ModelChoice"] | null;
+            vision?: components["schemas"]["ModelChoice"] | null;
+        };
+        /** SpaceOut */
+        SpaceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            settings: components["schemas"]["SpaceSettings"];
+            models: components["schemas"]["SpaceModels"];
+        };
+        /**
+         * SpacePatch
+         * @description Only what is sent is changed. `settings` and `models` are each replaced as a whole.
+         */
+        SpacePatch: {
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * @default {
+             *       "search": {
+             *         "keyword_share": 50,
+             *         "min_relevance": 0,
+             *         "mode": "auto",
+             *         "passages": 8,
+             *         "rerank": false
+             *       },
+             *       "deep": {
+             *         "max_steps": 6,
+             *         "time_limit": 60,
+             *         "token_limit": 60000
+             *       },
+             *       "answers": {
+             *         "history": 10,
+             *         "instructions": "",
+             *         "language": "",
+             *         "strict": true,
+             *         "style": "balanced"
+             *       },
+             *       "documents": {
+             *         "chunk_overlap": 50,
+             *         "chunk_tokens": 500,
+             *         "keyword_language": "english",
+             *         "scan_languages": [
+             *           "eng"
+             *         ],
+             *         "strategy": "auto"
+             *       },
+             *       "media": {
+             *         "keep_originals": true,
+             *         "max_frames": 60,
+             *         "send_images": false
+             *       }
+             *     }
+             */
+            settings: components["schemas"]["SpaceSettings"];
+            /** @default {} */
+            models: components["schemas"]["SpaceModels"];
+        };
+        /**
+         * SpaceSettings
+         * @description Stored as JSON. Anything missing from an older space gets its default here.
+         */
+        SpaceSettings: {
+            /**
+             * @default {
+             *       "mode": "auto",
+             *       "keyword_share": 50,
+             *       "passages": 8,
+             *       "rerank": false,
+             *       "min_relevance": 0
+             *     }
+             */
+            search: components["schemas"]["SearchSettings"];
+            /**
+             * @default {
+             *       "max_steps": 6,
+             *       "time_limit": 60,
+             *       "token_limit": 60000
+             *     }
+             */
+            deep: components["schemas"]["DeepSettings"];
+            /**
+             * @default {
+             *       "strict": true,
+             *       "style": "balanced",
+             *       "language": "",
+             *       "instructions": "",
+             *       "history": 10
+             *     }
+             */
+            answers: components["schemas"]["AnswerSettings"];
+            /**
+             * @default {
+             *       "strategy": "auto",
+             *       "chunk_tokens": 500,
+             *       "chunk_overlap": 50,
+             *       "scan_languages": [
+             *         "eng"
+             *       ],
+             *       "keyword_language": "english"
+             *     }
+             */
+            documents: components["schemas"]["DocumentSettings"];
+            /**
+             * @default {
+             *       "send_images": false,
+             *       "max_frames": 60,
+             *       "keep_originals": true
+             *     }
+             */
+            media: components["schemas"]["MediaSettings"];
         };
         /** UserOut */
         UserOut: {
@@ -633,6 +1114,334 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connections_api_connections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"][];
+                };
+            };
+        };
+    };
+    create_connection_api_connections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_connection_api_connections__connection_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_connection_api_connections__connection_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connection_models_api_connections__connection_id__models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_connection_api_connections__connection_id__checks__check__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+                check: "chat" | "tools" | "embedding" | "transcription" | "vision";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_spaces_api_spaces_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpaceOut"][];
+                };
+            };
+        };
+    };
+    create_space_api_spaces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpaceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_space_api_spaces__space_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                space_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpaceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_space_api_spaces__space_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                space_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_space_api_spaces__space_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                space_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpacePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpaceOut"];
                 };
             };
             /** @description Validation Error */

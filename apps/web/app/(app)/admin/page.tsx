@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { SecretLink, when } from "@/components/SecretLink";
 import { Button, FormError } from "@/components/ui";
-import { api, post, type Invite, type SecretLink as Link, type User } from "@/lib/api";
+import { api, post, remove, type Invite, type SecretLink as Link, type User } from "@/lib/api";
 import { useUser } from "@/lib/session";
 import { useSubmit } from "@/lib/useSubmit";
 
@@ -47,7 +47,7 @@ function People({ me }: { me: User }) {
 
   const cancel = (id: string) =>
     submit(async () => {
-      await api(`/admin/invites/${id}`, { method: "DELETE" });
+      await remove(`/admin/invites/${id}`);
       if (newInvite?.id === id) setNewInvite(null);
       await load();
     });

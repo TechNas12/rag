@@ -112,14 +112,13 @@ class ProviderClient:
     ) -> dict[str, Any]:
         return await self._send("POST", path, data=fields, files={"file": file})
 
-    def _headers(self) -> dict[str, str]:
+    def _headers(self, path: str) -> dict[str, str]:
         if self._key is None:
             return {}
-        headers = {"Authorization": f"Bearer {self._key}"}
-        if httpx.URL(self.base_url).host == "api.anthropic.com":
+        if path == "/models" and httpx.URL(self.base_url).host == "api.anthropic.com":
             # Its list of models isn't part of its OpenAI-compatible side.
-            headers |= {"x-api-key": self._key, "anthropic-version": "2023-06-01"}
-        return headers
+            return {"x-api-key": self._key, "anthropic-version": "2023-06-01"}
+        return {"Authorization": f"Bearer {self._key}"}
 
     async def _send(self, method: str, path: str, **content: Any) -> dict[str, Any]:
         transport = self._transport or (
@@ -135,7 +134,7 @@ class ProviderClient:
                     transport=transport,
                     trust_env=False,
                     timeout=self.time_limit,
-                    headers=self._headers(),
+                    headers=self._headers(path),
                 ) as client,
                 client.stream(method, self.base_url + path, **content) as response,
             ):
@@ -176,4 +175,4 @@ class ProviderClient:
         # Some providers repeat part of the key, such as "sk-ab***yz".
         detail = re.sub(r"\S*\*{3,}\S*|\bsk-\S+", "[key]", " ".join(detail.split()))
         # The message is stored, and Postgres can't hold this one character.
-        return f"{reason} It said: {detail[:200]}".replace("\x00", "")
+        return f"{reason} It said: “{detail[:200]}”".replace("\x00", "")

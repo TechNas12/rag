@@ -42,6 +42,16 @@ services:
       target: prod
     mem_limit: 256m
     memswap_limit: 256m
+  provider:
+    image: rag-api:test
+    pull_policy: never
+    command: ["python", "/fake_provider.py"]
+    volumes: ["./fake_provider.py:/fake_provider.py:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 9000), 2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
   proxy:
     image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
     command:
@@ -54,6 +64,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
       web: { condition: service_healthy }
+      provider: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3011/api/health"]
       interval: 2s

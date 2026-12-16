@@ -36,7 +36,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const tab = (href: string, label: string) => (
     <Link
       href={href}
-      aria-current={pathname === href ? "page" : undefined}
+      aria-current={pathname.startsWith(href) ? "page" : undefined}
       className="inline-flex min-h-11 items-center truncate text-muted hover:text-ink aria-[current=page]:text-ink"
     >
       {label}
@@ -44,11 +44,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   );
   return (
     <SessionContext value={user}>
-      <header className="flex min-h-16 items-center justify-between gap-6 px-6 sm:px-7">
+      <header className="flex min-h-16 items-center justify-between gap-4 px-6 sm:px-7">
         <Link href="/spaces" className="inline-flex min-h-11 items-center text-lg font-medium tracking-tight">
           Sourcebook
         </Link>
-        <nav aria-label="Main" className="flex min-w-0 gap-6">
+        <nav aria-label="Main" className="flex min-w-0 gap-4 sm:gap-6">
+          {tab("/providers", "AI providers")}
           {user.is_admin && tab("/admin", "People")}
           {tab("/account", user.username)}
         </nav>
