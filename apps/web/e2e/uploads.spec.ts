@@ -64,6 +64,12 @@ test("from a file to a cited answer", async ({ browser }) => {
     await expect(page.getByText(/^Ready, /)).toHaveCount(2, { timeout: 30_000 });
     await expect(page.getByText("Papers about a flat: garden rules.docx and lease.pdf.")).toBeVisible();
     await fitsTheScreen(page, "desktop-space-documents");
+    const summary = page.getByText("Papers about a flat:");
+    const short = (await summary.boundingBox())!.height;
+    await button("Show more").click();
+    expect((await summary.boundingBox())!.height).toBeGreaterThan(short);
+    await button("Show less").click();
+    expect((await summary.boundingBox())!.height).toBe(short);
   });
 
   await test.step("panels can be dragged wider, and stay that way", async () => {

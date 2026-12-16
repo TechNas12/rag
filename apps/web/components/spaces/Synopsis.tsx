@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { iconLook } from "@/components/ui";
 import { api, post, type Document, type Synopsis as Saved } from "@/lib/api";
 
@@ -75,7 +75,7 @@ export function Synopsis({ spaceId, documents }: { spaceId: string; documents: D
           </svg>
         </button>
       </div>
-      {text && <p className="leading-relaxed whitespace-pre-line text-soft">{text}</p>}
+      {text && <Shortened text={text} />}
       <p role="status" className="mt-2 text-sm text-muted empty:hidden">
         {writing && (text ? "Updating it for your current documents" : "Reading your documents")}
       </p>
@@ -85,5 +85,45 @@ export function Synopsis({ spaceId, documents }: { spaceId: string; documents: D
         </p>
       )}
     </section>
+  );
+}
+
+/** Two lines of a text, and a button for the rest when there is more. */
+function Shortened({ text }: { text: string }) {
+  const id = useId();
+  const words = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(false);
+
+  // Measured again whenever the panel is dragged wider or narrower. Open text is never cut.
+  useEffect(() => {
+    const shown = words.current;
+    if (!shown || open) return;
+    const size = new ResizeObserver(() => setCut(shown.scrollHeight > shown.clientHeight + 1));
+    size.observe(shown);
+    return () => size.disconnect();
+  }, [open, text]);
+
+  return (
+    <>
+      <p
+        ref={words}
+        id={id}
+        className={`leading-relaxed text-soft ${open ? "whitespace-pre-line" : "line-clamp-2"}`}
+      >
+        {text}
+      </p>
+      {(cut || open) && (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+          className="text-link min-h-11 text-sm"
+        >
+          {open ? "Show less" : "Show more"}
+        </button>
+      )}
+    </>
   );
 }
