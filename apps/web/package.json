@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3010",
     "build": "next build",
-    "check": "tsc --noEmit",
+    "check": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
     "types": "openapi-typescript http://127.0.0.1:8010/api/openapi.json -o lib/schema.ts"

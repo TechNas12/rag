@@ -1,0 +1,79 @@
+# RAG workspace
+
+A private, self-hosted app for asking questions about your own documents. You group documents into spaces, choose how
+each space searches, and can open any answer to see how it was found.
+
+**Status:** in development. Accounts work today. Spaces, documents and answers are designed but not built yet; see
+[the plan](PLAN.md).
+
+## What works now
+
+- Accounts with a username and email. The first account is the admin, and everyone after it needs an invite link.
+- Sign in with either name, with a limit on repeated wrong passwords.
+- One-time password reset links, made by the admin. There is no mail server to run.
+- Every change must come from the app's own address, and sessions live on the server, so they can be ended at any time.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  B[Browser or phone] -->|HTTPS, private network only| T[Tailscale]
+  T -->|/| W[web: Next.js]
+  T -->|/api| A[api: FastAPI]
+  A --> P[(Postgres with pgvector)]
+```
+
+Later phases add a worker that reads documents, and an external AI provider for answers. One Postgres holds accounts,
+vectors, keyword search and the job queue, because the whole app has to fit beside other services on a small home server.
+
+| Folder | Contents |
+|---|---|
+| `apps/api` | FastAPI app, database migrations and tests |
+| `apps/web` | Next.js interface, unit tests and browser tests |
+| `deploy` | Docker Compose files and the server compatibility check |
+| `docs` | Design, task plans and measured results |
+
+## Run it on your computer
+
+You need Docker, Node 22 or newer, and nothing else listening on ports 3010 and 8010.
+
+```sh
+docker compose -f deploy/compose.dev.yaml up --build -d
+docker compose -f deploy/compose.dev.yaml run --rm api alembic upgrade head
+cd apps/web
+npx pnpm@12.28.0 install
+npx pnpm@12.28.0 dev
+```
+
+Open http://localhost:3010 and create the first account. The password in `compose.dev.yaml` is a throwaway one for a
+database that no other computer can reach.
+
+On Windows, `dev.sh` runs the same Docker commands inside a WSL distribution named `rag-dev`.
+
+## Test it
+
+```sh
+# API
+docker compose -f deploy/compose.dev.yaml run --rm api pytest -q
+
+# Web: types and unit tests
+cd apps/web
+npx pnpm@12.28.0 check
+npx pnpm@12.28.0 test
+
+# Browser journey, against the production images and their real memory limits
+docker compose -f ../../deploy/compose.test.yaml build
+docker compose -f ../../deploy/compose.test.yaml up -d --wait
+E2E_CHANNEL=chrome npx pnpm@12.28.0 e2e
+docker compose -f ../../deploy/compose.test.yaml down
+```
+
+The browser journey starts from an empty database, so run `down` before repeating it.
+
+GitHub Actions runs all of this on every push. On `main` it also publishes both images, tagged with the commit.
+
+## Read more
+
+- [Design, with diagrams](docs/superpowers/specs/2026-12-15-rag-workspace-design.md)
+- [What the server check measured](docs/phase-0-results.md)
+- [Plan and status](PLAN.md)

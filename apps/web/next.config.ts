@@ -4,7 +4,6 @@ const isDev = process.env.NODE_ENV === "development";
 
 const config: NextConfig = {
   output: "standalone",
-  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   poweredByHeader: false,
   devIndicators: false,
   async headers() {
@@ -22,8 +21,7 @@ const config: NextConfig = {
   // On the server, Tailscale sends /api to the API. Only development needs this.
   async rewrites() {
     if (!isDev) return [];
-    const target = process.env.API_URL ?? "http://127.0.0.1:8010";
-    return [{ source: "/api/:path*", destination: `${target}/api/:path*` }];
+    return [{ source: "/api/:path*", destination: "http://127.0.0.1:8010/api/:path*" }];
   },
 };
 

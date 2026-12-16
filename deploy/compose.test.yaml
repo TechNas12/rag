@@ -1,0 +1,60 @@
+# The production images with their real memory caps, on an empty throwaway database.
+# The browser tests run against this. `proxy` does the job Tailscale does on the server.
+name: rag-test
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg18-trixie
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag-local-dev
+      POSTGRES_DB: rag
+    tmpfs: [/var/lib/postgresql]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rag"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    image: rag-api:test
+    pull_policy: never
+    command: ["alembic", "upgrade", "head"]
+    environment: &env
+      DATABASE_URL: postgresql+psycopg://rag:rag-local-dev@db:5432/rag
+      PUBLIC_ORIGIN: http://localhost:3011
+    depends_on:
+      db: { condition: service_healthy }
+  api:
+    image: rag-api:test
+    build:
+      context: ../apps/api
+      target: prod
+    environment: *env
+    mem_limit: 448m
+    memswap_limit: 448m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  web:
+    image: rag-web:test
+    build:
+      context: ../apps/web
+      target: prod
+    mem_limit: 256m
+    memswap_limit: 256m
+  proxy:
+    image: caddy:2.10-alpine
+    command:
+      - sh
+      - -c
+      - |
+        printf ':3011 {\n reverse_proxy /api/* api:8010\n reverse_proxy web:3010\n}\n' > /tmp/Caddyfile
+        exec caddy run --config /tmp/Caddyfile
+    ports: ["127.0.0.1:3011:3011"]
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3011/api/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

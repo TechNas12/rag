@@ -23,3 +23,8 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 08:07:34 IST: tried to push, but GitHub reports no TechNas12/rag repository; nothing was pushed
 - 2026-12-16 08:15:10 IST: found the project already on GitHub, pushed by Sanket at 08:14, but the repository is public; pushed nothing myself
 - 2026-12-16 08:18:55 IST: with Sanket's approval, removed the email address and private server details from the whole history, updated the commit numbers in this log to match, and force-pushed both branches
+- 2026-12-16 08:20:02 IST: looked into a GitGuardian alert about the development database password; it is a throwaway value for this PC only, so nothing was changed
+- 2026-12-16 08:21:30 IST: wrote production Dockerfiles for the API and web app, and a test setup that runs them under their memory limits
+- 2026-12-16 08:38:17 IST: wrote the GitHub checks (.github/workflows/ci.yaml) and README.md while the web image downloaded its packages
+- 2026-12-16 08:44:56 IST: both production images built and started healthy; the browser journey, memory check and secret scan have not run yet
+- 2026-12-16 08:54:49 IST: production images passed the browser journey, the memory check (each under a fifth of its limit), the database restart check and a secret scan with no findings; pushing the branch so GitHub runs the same checks
