@@ -18,7 +18,7 @@ const makeSpace = (page: Page) =>
     const [provider] = await send("GET", "/connections");
     const space = await send("POST", "/spaces", { name: "Home papers" });
     const model = (name: string) => ({ connection_id: provider.id, model: name });
-    const models = { chat: model("small-chat"), embedding: model("embedder") };
+    const models = { chat: model("small-chat"), embedding: model("small-chat") };
     await send("PATCH", `/spaces/${space.id}`, { models });
   });
 
@@ -33,7 +33,14 @@ test("from a file to a cited answer", async ({ browser }) => {
     await page.getByLabel("Your question").press("Enter");
   };
 
-  await test.step("a PDF and a Word file become ready", async () => {
+  // The test provider poses as OpenAI, so that the app knows a better model to offer.
+  await page.route("**/api/connections", async (route) => {
+    const response = await route.fetch();
+    const all = await response.json();
+    await route.fulfill({ response, json: all.map((one: object) => ({ ...one, preset: "openai" })) });
+  });
+
+  await test.step("files that fail on a wrong model become ready with the right one", async () => {
     await page.goto("/login");
     await signIn(page, ADMIN.username, ADMIN.password);
     await expect(page.getByRole("heading", { name: "No spaces yet" })).toBeVisible();
@@ -50,6 +57,10 @@ test("from a file to a cited answer", async ({ browser }) => {
         buffer: makeDocx("Barbecue", ["A barbecue is allowed until nine in the evening."]),
       },
     ]);
+    await expect(page.getByText(/Not an embedding model/)).toHaveCount(2, { timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "small-chat can’t prepare documents" })).toBeVisible();
+    await fitsTheScreen(page, "desktop-wrong-embedding");
+    await button("Use text-embedding-3-small").click();
     await expect(page.getByText(/^Ready, /)).toHaveCount(2, { timeout: 30_000 });
     await fitsTheScreen(page, "desktop-space-documents");
   });

@@ -56,6 +56,8 @@ class Provider(BaseHTTPRequestHandler):
             return self.reply(200, {"text": ""})
         body = json.loads(raw)
         if self.path.endswith("/embeddings"):
+            if body["model"] == "small-chat":  # as OpenAI does for a model of another kind
+                return self.reply(403, {"error": {"message": "Not an embedding model"}})
             texts = [body["input"]] if isinstance(body["input"], str) else body["input"]
             found = [
                 {"index": place, "embedding": embedding(text, body["dimensions"])}

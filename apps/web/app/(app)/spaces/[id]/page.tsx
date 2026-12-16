@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AskBox } from "@/components/chat/AskBox";
 import { DocumentList } from "@/components/documents/DocumentList";
+import { EmbeddingFix } from "@/components/documents/EmbeddingFix";
 import { Uploader } from "@/components/documents/Uploader";
 import { Folder, hueOf } from "@/components/Folder";
 import { Route } from "@/components/spaces/Route";
@@ -23,7 +24,7 @@ import { useSubmit } from "@/lib/useSubmit";
 export default function SpacePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data: space, problem } = useLoaded<Space>(`/spaces/${id}`);
+  const { data: space, setData: setSpace, problem } = useLoaded<Space>(`/spaces/${id}`);
   const connections = useLoaded<Connection[]>("/connections");
   const conversations = useLoaded<Conversation[]>(`/spaces/${id}/conversations`);
   const { documents, refresh, problem: listProblem } = useDocuments(id);
@@ -34,6 +35,9 @@ export default function SpacePage() {
   const chat = modelState(space, connections.data, "chat");
   const embedding = modelState(space, connections.data, "embedding");
   const states = [chat.state, embedding.state];
+  const unfit =
+    embedding.state === "failed" ||
+    (embedding.state === "unchecked" && documents.some(({ status }) => status === "failed"));
   const ready = documents.filter(({ searchable }) => searchable).length;
   const outdated = documents.filter((one) => one.outdated && one.status === "ready").length;
   return (
@@ -71,7 +75,7 @@ export default function SpacePage() {
         )}
       </section>
 
-      <ModelTrouble states={states} />
+      <ModelTrouble states={unfit ? [chat.state] : states} />
 
       <div className="mb-6 grid items-start gap-6 lg:grid-cols-[1.15fr_1fr]">
         <section className="panel min-w-0 p-6 sm:p-9">
@@ -80,6 +84,17 @@ export default function SpacePage() {
           {outdated > 0 && <Rebuild spaceId={id} count={outdated} onStarted={refresh} />}
           {embedding.state === "missing" ? (
             <p className="text-muted">Choose an embedding model first. It’s what makes documents searchable.</p>
+          ) : unfit ? (
+            <EmbeddingFix
+              space={space}
+              connections={connections.data}
+              documents={documents}
+              onFixed={(changed, checked) => {
+                setSpace(changed);
+                connections.setData(checked);
+                void refresh();
+              }}
+            />
           ) : (
             <Uploader spaceId={id} onAdded={refresh} />
           )}
