@@ -17,7 +17,7 @@ const ROLES: { role: Role; label: string; hint: string; field: ModelField }[] = 
   },
   { role: "embedding", label: "Embedding", hint: "Finds passages by meaning.", field: "embedding_model" },
   { role: "transcription", label: "Transcription", hint: "Turns recordings into text.", field: "transcription_model" },
-  { role: "vision", label: "Pictures", hint: "Describes images, if you allow it below.", field: "vision_model" },
+  { role: "vision", label: "Pictures", hint: "Describes images, if you allow it under Pictures and originals.", field: "vision_model" },
 ];
 
 export function ModelPicker({
@@ -41,15 +41,15 @@ export function ModelPicker({
     );
   }
   const options = { "": "Not used", ...Object.fromEntries(connections.map(({ id, name }) => [id, name])) };
-  return ROLES.map(({ role, label, hint, field }) => {
+  const cards = ROLES.map(({ role, label, hint, field }) => {
     const choice = models[role];
     return (
-      <fieldset key={role} className="mb-3 border-t border-line pt-5">
+      <fieldset key={role} className="rounded-2xl border border-line bg-black/25 px-5 pt-5">
         <legend className="float-left mb-4 w-full">
           <span className="block font-medium">{label}</span>
           <span className="block text-sm text-muted">{hint}</span>
         </legend>
-        <div className="clear-both grid gap-x-4 sm:grid-cols-2">
+        <div className="clear-both">
           <Select
             label="Provider"
             options={options}
@@ -75,4 +75,5 @@ export function ModelPicker({
       </fieldset>
     );
   });
+  return <div className="grid gap-4 md:grid-cols-2">{cards}</div>;
 }

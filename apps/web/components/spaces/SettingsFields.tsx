@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Checkbox, Choices, Field, Select, TextArea } from "@/components/ui";
 import type { SpaceSettings } from "@/lib/api";
+import type { Topic } from "@/lib/settingsTopics";
 
 const SCAN_LANGUAGES = {
   eng: "English", hin: "Hindi", mar: "Marathi", guj: "Gujarati", ben: "Bengali", tam: "Tamil",
@@ -15,21 +16,10 @@ const KEYWORD_LANGUAGES = {
   simple: "Another, or a mix (exact words only)",
 };
 
-/** Where the list at the side of the page leads. */
-export const SECTIONS = {
-  about: "Name and purpose",
-  models: "Models",
-  search: "Search",
-  deep: "Deep search limits",
-  answers: "Answers",
-  documents: "Documents",
-  media: "Pictures and originals",
-};
-
-export function Section({ id, children }: { id: keyof typeof SECTIONS; children: ReactNode }) {
+/** One topic. The others are only hidden, so that saving always sends every setting. */
+export function TopicSection({ id, open, children }: { id: Topic; open: Topic; children: ReactNode }) {
   return (
-    <section id={id} className="panel mb-5 scroll-mt-24 p-6 sm:p-9">
-      <h2 className="mb-6 text-2xl">{SECTIONS[id]}</h2>
+    <section data-topic={id} hidden={id !== open}>
       {children}
     </section>
   );
@@ -44,10 +34,10 @@ const dot = (x: number, y: number) => <circle key={`${x} ${y}`} cx={x} cy={y} r=
 const lines = (...widths: number[]) =>
   art(widths.map((width, i) => <path key={i} d={`M12 ${28 + (i - (widths.length - 1) / 2) * 9}h${width}`} />));
 
-type Props = { settings: SpaceSettings; errorFor: (field: string) => string | undefined };
+type Props = { settings: SpaceSettings; open: Topic; errorFor: (field: string) => string | undefined };
 
 /** Every control is named after its setting. lib/spaceForm.ts reads them back. */
-export function SettingsFields({ settings, errorFor }: Props) {
+export function SettingsFields({ settings, open, errorFor }: Props) {
   const { search, deep, answers, documents, media } = settings as Required<SpaceSettings>;
   const [share, setShare] = useState(search.keyword_share!);
   const number = (name: string, value: number | undefined, min: number, max: number) => ({
@@ -62,7 +52,7 @@ export function SettingsFields({ settings, errorFor }: Props) {
 
   return (
     <>
-      <Section id="search">
+      <TopicSection id="search" open={open}>
         <Choices
           label="How to search"
           name="mode"
@@ -117,10 +107,8 @@ export function SettingsFields({ settings, errorFor }: Props) {
           name="rerank"
           defaultChecked={search.rerank}
         />
-      </Section>
-
-      <Section id="deep">
-        <p className="mb-6 text-muted">
+        <h3 className="mt-8 mb-1 border-t border-line pt-7 text-lg font-medium">Deep search limits</h3>
+        <p className="mb-5 text-muted">
           Deep search is still being built. Until then, every question uses Quick search.
         </p>
         <div className="grid gap-x-4 sm:grid-cols-3">
@@ -128,54 +116,55 @@ export function SettingsFields({ settings, errorFor }: Props) {
           <Field label="Seconds" hint="10 to 300." {...number("time_limit", deep.time_limit, 10, 300)} />
           <Field label="Tokens" hint="5,000 to 500,000." {...number("token_limit", deep.token_limit, 5000, 500000)} />
         </div>
-      </Section>
+      </TopicSection>
 
-      <Section id="answers">
+      <TopicSection id="answers" open={open}>
+        <Choices
+          label="Length"
+          name="style"
+          defaultValue={answers.style}
+          options={{
+            short: { title: "Short", text: "A sentence or two.", art: lines(60) },
+            balanced: { title: "Balanced", text: "A clear paragraph.", art: lines(96, 84, 48) },
+            detailed: { title: "Detailed", text: "Everything relevant.", art: lines(96, 88, 96, 80, 60) },
+          }}
+        />
         <Checkbox
           label="Answer only from the documents"
           hint="If they don’t hold the answer, it says so instead of guessing."
           name="strict"
           defaultChecked={answers.strict}
         />
-        <div className="mt-6">
-          <Choices
-            label="Length"
-            name="style"
-            defaultValue={answers.style}
-            options={{
-              short: { title: "Short", text: "A sentence or two.", art: lines(60) },
-              balanced: { title: "Balanced", text: "A clear paragraph.", art: lines(96, 84, 48) },
-              detailed: { title: "Detailed", text: "Everything relevant.", art: lines(96, 88, 96, 80, 60) },
-            }}
+        <div className="mt-6 grid gap-x-6 md:grid-cols-2">
+          <div>
+            <Field
+              label="Language (optional)"
+              name="language"
+              required={false}
+              maxLength={40}
+              defaultValue={answers.language}
+              hint="Empty means the language of the question."
+              error={errorFor("language")}
+            />
+            <Field
+              label="Earlier messages to remember"
+              hint="0 to 50. More costs more."
+              {...number("history", answers.history, 0, 50)}
+            />
+          </div>
+          <TextArea
+            label="Instructions (optional)"
+            name="instructions"
+            rows={7}
+            maxLength={4000}
+            defaultValue={answers.instructions}
+            hint="For example: explain terms simply, and use metric units."
+            error={errorFor("instructions")}
           />
         </div>
-        <div className="grid gap-x-4 sm:grid-cols-2">
-          <Field
-            label="Language (optional)"
-            name="language"
-            required={false}
-            maxLength={40}
-            defaultValue={answers.language}
-            hint="Empty means the language of the question."
-            error={errorFor("language")}
-          />
-        </div>
-        <TextArea
-          label="Instructions (optional)"
-          name="instructions"
-          maxLength={4000}
-          defaultValue={answers.instructions}
-          hint="For example: explain terms simply, and use metric units."
-          error={errorFor("instructions")}
-        />
-        <Field
-          label="Earlier messages to remember"
-          hint="0 to 50. More costs more."
-          {...number("history", answers.history, 0, 50)}
-        />
-      </Section>
+      </TopicSection>
 
-      <Section id="documents">
+      <TopicSection id="documents" open={open}>
         <Select
           label="How to cut documents into passages"
           name="strategy"
@@ -212,7 +201,7 @@ export function SettingsFields({ settings, errorFor }: Props) {
         />
         <fieldset>
           <legend className="text-sm font-medium">Languages in scanned pages (up to 5)</legend>
-          <div className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+          <div className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-4">
             {Object.entries(SCAN_LANGUAGES).map(([code, name]) => (
               <Checkbox
                 key={code}
@@ -229,9 +218,9 @@ export function SettingsFields({ settings, errorFor }: Props) {
             </p>
           )}
         </fieldset>
-      </Section>
+      </TopicSection>
 
-      <Section id="media">
+      <TopicSection id="media" open={open}>
         <Checkbox
           label="Let the provider see images and video frames"
           hint="Off means pictures never leave your server. Only text read from them is used."
@@ -247,7 +236,7 @@ export function SettingsFields({ settings, errorFor }: Props) {
         <div className="mt-5 sm:w-1/2">
           <Field label="Most frames taken from one video" hint="1 to 300." {...number("max_frames", media.max_frames, 1, 300)} />
         </div>
-      </Section>
+      </TopicSection>
     </>
   );
 }

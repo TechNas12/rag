@@ -71,27 +71,47 @@ test("from a provider key to a space with its own settings", async ({ browser })
     await page.getByRole("link", { name: "Sourcebook" }).click();
     await page.getByRole("link", { name: /^Flat/ }).click();
     await page.getByRole("link", { name: "Space settings" }).click();
+    const topic = (name: string) =>
+      page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: new RegExp(`^${name}`) }).click();
+    await expect(button("Save changes")).toBeDisabled();
+    await topic("Models");
     for (const role of ["Answers", "Embedding"]) {
       await page.getByRole("group", { name: role }).getByLabel("Provider").selectOption("Home proxy");
     }
     await expect(page.getByRole("group", { name: "Answers" }).getByLabel("Model")).toHaveValue("small-chat");
+    await topic("Search");
     await page.getByText("Several steps, for harder questions.").click();
     await page.getByLabel("Passages sent to the AI").fill("12");
+    await expect(page.getByText("Deep, 12 passages")).toBeVisible();
+    await topic("Documents");
     await page.getByLabel("Marathi").check();
     await page.getByLabel("Passage length").fill("100");
     await page.getByLabel("Overlap").fill("90");
-    await button("Save changes").click();
+    await topic("Answers");
+    await button("Save changes").click(); // opens the topic with the problem
     await expect(page.getByLabel("Overlap")).toHaveAccessibleDescription(/at most half/);
     await page.getByLabel("Overlap").fill("20");
+    await topic("Search");
+    await page.getByLabel("Least relevance").fill("500");
+    await topic("Name and purpose");
+    await button("Save changes").click(); // the browser's own check does, too
+    await expect(page.getByLabel("Least relevance")).toBeFocused();
+    await page.getByLabel("Least relevance").fill("0");
     await button("Save changes").click();
     await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 
-    await page.reload();
+    await page.reload(); // the address remembers the topic
     await expect(page.getByRole("radio", { name: /^Deep/ })).toBeChecked();
     await expect(page.getByLabel("Passages sent to the AI")).toHaveValue("12");
-    await expect(page.getByLabel("Marathi")).toBeChecked();
-    await expect(page.getByRole("group", { name: "Embedding" }).getByLabel("Model")).toHaveValue("embedder");
     await fitsTheScreen(page, "desktop-space-settings");
+    await topic("Documents");
+    await expect(page.getByLabel("Marathi")).toBeChecked();
+    await fitsTheScreen(page, "desktop-settings-documents");
+    await topic("Answers");
+    await fitsTheScreen(page, "desktop-settings-answers");
+    await topic("Models");
+    await expect(page.getByRole("group", { name: "Embedding" }).getByLabel("Model")).toHaveValue("embedder");
+    await fitsTheScreen(page, "desktop-settings-models");
   });
 
   await test.step("a provider in use can't be deleted", async () => {
@@ -115,7 +135,7 @@ test("from a provider key to a space with its own settings", async ({ browser })
     await expect(button("Add a document")).toBeFocused();
     await button("Conversations").click();
     await page.getByRole("link", { name: "Space settings" }).click();
-    await expect(page.getByRole("heading", { name: "Search", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Name and purpose" })).toBeVisible();
     await fitsTheScreen(page, "phone-space-settings");
   });
 

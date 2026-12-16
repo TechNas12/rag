@@ -28,6 +28,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | Default models | Each provider starts with low-cost defaults, kept in `apps/web/lib/providers.ts`; other names are typed, with a prompt to copy for finding them. Names go out of date, so check them now and then |
 | Master key | Locks provider keys. 64 hex characters in `MASTER_KEY`, kept outside the database and the repo |
 | A space's page | Three panels: conversations, the chat, and documents with the synopsis. Below 1,100 pixels the side panels slide in from buttons |
+| A space's settings | One topic at a time beside a list that shows what each is set to, with Save next to the topic's title |
 | Synopsis of a space | Written by the answering model when the space page is opened, saved in the database, and written again only when the documents change |
 | Deleted conversations | Hidden in the app, but kept in the database with their messages. Deleting the whole space does remove them |
 | Passwords | At least 8 characters (128 at most), with no rules about which ones |

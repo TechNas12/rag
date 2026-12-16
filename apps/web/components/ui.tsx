@@ -177,7 +177,7 @@ export function Choices({
             <input type="radio" name={name} value={value} defaultChecked={value === defaultValue} className="sr-only" />
             <span
               aria-hidden
-              className="block w-24 shrink-0 text-edge transition-colors group-has-checked:text-sage sm:mb-3 sm:w-full"
+              className="block w-24 shrink-0 text-edge transition-colors group-has-checked:text-sage sm:mb-3 sm:w-28"
             >
               {art}
             </span>
