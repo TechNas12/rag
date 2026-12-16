@@ -32,3 +32,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 09:24:05 IST: Sanket approved an independent review, fixes and merging to main; started the review
 - 2026-12-16 09:28:44 IST: the independent review finished: nothing critical, 4 important and 9 minor findings; started fixing the important ones
 - 2026-12-16 09:33:39 IST: fixed the 4 important review findings and 4 minor ones, each code fix with a test that failed first; 74 API tests, 21 web tests and the browser journey pass; pushing the branch
+- 2026-12-16 09:36:04 IST: GitHub's checks passed on the fixes; listed the postponed findings in PLAN.md and merging to main

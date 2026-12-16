@@ -41,10 +41,19 @@ searches, and can open any answer to see how it was found. It runs on the home s
 - [x] Invites, password reset and admin routes
 - [x] Account screens in the Charcoal style
 - [x] Production images, automated checks and README
-- [ ] Independent review, then merge to `main`, which publishes the images
+- [x] Independent review, then merge to `main`, which publishes the images
 - [ ] Deploy to the server. Ask first
 
 ## Still to check
 
 - Tailscale port 8444 sending `/` to the web app and `/api` to the API. Needs Sanket's OK, before deploying
 - PageIndex with the chosen provider. Needs a provider key, before phase 4
+
+## Small fixes left from the phase 1 review
+
+- [ ] Limit wrong guesses of the current password on the account page
+- [ ] Return a clear error, not a server error, when a sign-in name contains a NUL character
+- [ ] Say "the database isn't ready" (503) on every API address during an outage, not only the health check
+- [ ] Turn off `/api/docs` in production, and send the web app's protective headers from the API too
+- [ ] Stop storing unknown sign-in names as typed
+- [ ] Pin the base images by digest
