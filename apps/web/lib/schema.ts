@@ -432,7 +432,10 @@ export interface paths {
         get: operations["read_conversation_api_conversations__conversation_id__get"];
         put?: never;
         post?: never;
-        /** Delete Conversation */
+        /**
+         * Delete Conversation
+         * @description Hides it. Its contents stay in the database until the space is deleted.
+         */
         delete: operations["delete_conversation_api_conversations__conversation_id__delete"];
         options?: never;
         head?: never;
@@ -506,6 +509,27 @@ export interface paths {
         get: operations["read_passage_api_passages__passage_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{space_id}/synopsis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Synopsis */
+        get: operations["read_synopsis_api_spaces__space_id__synopsis_get"];
+        put?: never;
+        /**
+         * Write Synopsis
+         * @description Asks the model only when the documents changed, or when told to write it `again`.
+         */
+        post: operations["write_synopsis_api_spaces__space_id__synopsis_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1177,6 +1201,13 @@ export interface components {
             detail: {
                 [key: string]: unknown;
             };
+        };
+        /** SynopsisOut */
+        SynopsisOut: {
+            /** Text */
+            text: string | null;
+            /** Needs Writing */
+            needs_writing: boolean;
         };
         /** UploadOut */
         UploadOut: {
@@ -2347,6 +2378,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PassageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_synopsis_api_spaces__space_id__synopsis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                space_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SynopsisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_synopsis_api_spaces__space_id__synopsis_post: {
+        parameters: {
+            query?: {
+                again?: boolean;
+            };
+            header?: never;
+            path: {
+                space_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SynopsisOut"];
                 };
             };
             /** @description Validation Error */

@@ -65,3 +65,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 17:56:47 IST: Sanket's two PDFs failed because the space embeds with an answering model; added one button on the space page that switches to the provider's default, checks it and tries failed files again; all 3 browser journeys pass
 - 2026-12-16 18:06:37 IST: added replace and delete icons to each document; a replaced document stays until the new one is ready; 305 API tests, 47 web tests and 3 browser journeys pass
 - 2026-12-16 18:29:31 IST: at Sanket's request, added a delete icon to each conversation; deleting only hides it and its contents stay in the database; 305 API tests, 47 web tests and 3 browser journeys pass
+- 2026-12-16 18:38:24 IST: at Sanket's request, replaced the bar on the space page with a synopsis of its documents, saved in the database and rewritten only when they change; 311 API tests, 47 web tests and 3 browser journeys pass

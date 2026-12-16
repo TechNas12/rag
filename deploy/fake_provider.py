@@ -67,6 +67,8 @@ class Provider(BaseHTTPRequestHandler):
         if body.get("stream"):
             return self.stream(answer(body["messages"]))
         message: dict = {"content": "ready"}
+        if names := re.findall(r"^Name: (.*)$", str(body["messages"][-1]["content"]), re.MULTILINE):
+            message = {"content": f"Papers about a flat: {' and '.join(names)}."}
         if "tools" in body:
             call = {"name": "open_page", "arguments": '{"page": 7}'}
             message = {"content": None, "tool_calls": [{"function": call}]}

@@ -20,13 +20,14 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | Pictures sent to the provider | Chosen per space, off by default |
 | Development | On Sanket's PC; the server only runs finished images |
 | Laya | Skipped for now |
-| Style | Black stone, paper and soft green light, shared by the landing page and the app. Each space is a coloured folder of papers, and its page shows the route a question takes |
+| Style | Black stone, paper and soft green light, shared by the landing page and the app. Each space is a coloured folder of papers |
 | Name | "Sourcebook" is a placeholder |
 | Addresses | `/` is a public landing page, `/spaces` is the signed-in home. Signing in leads to `/spaces` |
 | 3D model | The landing page is one scroll-driven 3D story, drawn with three.js: scattered documents gather, are cut into passages, become points, go to the AI and end as an answer, with the sentences standing inside the scene. Its timing is in `apps/web/lib/model/timeline.ts`. On branch `landing-page`, to be merged to `main` later |
 | Provider addresses | Anyone can use `https` on the public internet. Only the admin can use `http` or the home network |
 | Default models | Each provider starts with low-cost defaults, kept in `apps/web/lib/providers.ts`; other names are typed, with a prompt to copy for finding them. Names go out of date, so check them now and then |
 | Master key | Locks provider keys. 64 hex characters in `MASTER_KEY`, kept outside the database and the repo |
+| Synopsis of a space | Written by the answering model when the space page is opened, saved in the database, and written again only when the documents change |
 | Deleted conversations | Hidden in the app, but kept in the database with their messages. Deleting the whole space does remove them |
 | Passwords | At least 8 characters (128 at most), with no rules about which ones |
 

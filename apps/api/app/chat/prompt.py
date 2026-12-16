@@ -47,9 +47,9 @@ def place_of(found: Candidate) -> str:
     return place
 
 
-def harmless(text: str) -> str:
+def harmless(text: str, block: str = "passage") -> str:
     """Text from a document can't close its block, and its own [1] can't pass for a citation."""
-    text = re.sub(r"<(?=/?\s*passage)", "‹", text, flags=re.IGNORECASE)
+    text = re.sub(rf"<(?=\s*/?\s*{block})", "‹", text, flags=re.IGNORECASE)
     return NUMBERS.sub(lambda match: f" ({match[1]})", text)
 
 

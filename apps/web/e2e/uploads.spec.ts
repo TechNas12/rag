@@ -62,6 +62,7 @@ test("from a file to a cited answer", async ({ browser }) => {
     await fitsTheScreen(page, "desktop-wrong-embedding");
     await button("Use text-embedding-3-small").click();
     await expect(page.getByText(/^Ready, /)).toHaveCount(2, { timeout: 30_000 });
+    await expect(page.getByText("Papers about a flat: garden rules.docx and lease.pdf.")).toBeVisible();
     await fitsTheScreen(page, "desktop-space-documents");
   });
 
@@ -132,6 +133,7 @@ test("from a file to a cited answer", async ({ browser }) => {
     await page.getByLabel("Replace garden rules.docx").setInputFiles(file);
     await expect(button(/^new rules\.docx.*Ready, /)).toBeVisible();
     await expect(button(/^garden rules\.docx/)).toHaveCount(0);
+    await expect(page.getByText("Papers about a flat: lease.pdf and new rules.docx.")).toBeVisible();
     await expect(page.getByText(/^Ready, /)).toHaveCount(2);
   });
 

@@ -119,7 +119,7 @@
   rotate: 11deg;
 }
 
-/* The route a question takes: light runs along the thread between two stops. */
+/* The steps of an answer: light runs along the thread between them. */
 .thread {
   position: absolute;
   overflow: hidden;

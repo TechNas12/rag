@@ -62,3 +62,4 @@ export type ConversationWithMessages = components["schemas"]["ConversationWithMe
 export type Message = components["schemas"]["MessageOut"];
 export type Step = components["schemas"]["Step"];
 export type Passage = components["schemas"]["PassageOut"];
+export type Synopsis = components["schemas"]["SynopsisOut"];

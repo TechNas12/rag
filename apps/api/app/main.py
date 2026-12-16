@@ -21,6 +21,7 @@ from app.errors import install_error_handlers
 from app.headers import ProtectiveHeaders
 from app.origin import OriginCheck
 from app.spaces.routes import router as spaces_router
+from app.synopsis.routes import router as synopsis_router
 
 
 @asynccontextmanager
@@ -55,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(spaces_router)
     app.include_router(documents_router)
     app.include_router(chat_router)
+    app.include_router(synopsis_router)
 
     @app.get("/api/health")
     async def health(request: Request) -> JSONResponse:

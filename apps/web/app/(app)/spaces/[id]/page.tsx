@@ -8,7 +8,7 @@ import { DocumentList } from "@/components/documents/DocumentList";
 import { EmbeddingFix } from "@/components/documents/EmbeddingFix";
 import { Uploader } from "@/components/documents/Uploader";
 import { Folder, hueOf } from "@/components/Folder";
-import { Route } from "@/components/spaces/Route";
+import { Synopsis } from "@/components/spaces/Synopsis";
 import { Button, buttonLook, FormError } from "@/components/ui";
 import {
   post,
@@ -121,10 +121,7 @@ export default function SpacePage() {
         </section>
       </div>
 
-      <section className="panel px-6 py-9 sm:px-10">
-        <h2 className="mb-8 text-2xl">The way a question goes</h2>
-        <Route space={space} chat={chat} embedding={embedding} ready={ready} />
-      </section>
+      {chat.state !== "missing" && <Synopsis spaceId={id} documents={documents} />}
     </>
   );
 }
