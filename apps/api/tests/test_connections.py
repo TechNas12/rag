@@ -95,13 +95,29 @@ async def test_a_check_without_a_model_says_so(admin, provider):
     assert provider.requests == []
 
 
-async def test_models_are_listed_for_choosing(admin, connection, provider):
-    response = await admin.get(f"/api/connections/{connection['id']}/models")
-    assert response.json() == {"models": ["a", "b"]}
-    provider.replies["/models"] = httpx.Response(401, json={})
-    response = await admin.get(f"/api/connections/{connection['id']}/models")
-    assert response.status_code == 502
-    assert response.json()["error"]["code"] == "provider_error"
+async def test_a_model_that_uses_tools_only_without_reasoning_passes(admin, connection, app):
+    def reply(request):
+        if json.loads(request.content).get("reasoning_effort") != "none":
+            return httpx.Response(400, json={"error": {"message": "tools need no reasoning"}})
+        call = {"name": "open_page", "arguments": '{"page": 7}'}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"tool_calls": [{"function": call}]}}]}
+        )
+
+    app.state.provider_transport = httpx.MockTransport(reply)
+    result = await check(admin, connection, "tools")
+    assert result["ok"] is True, result
+
+
+async def test_a_model_without_tools_gives_its_first_reason(admin, connection, app):
+    def reply(request):
+        second = "reasoning_effort" in json.loads(request.content)
+        message = "unknown setting" if second else "no tools here"
+        return httpx.Response(400, json={"error": {"message": message}})
+
+    app.state.provider_transport = httpx.MockTransport(reply)
+    result = await check(admin, connection, "tools")
+    assert result["ok"] is False and "no tools here" in result["message"]
 
 
 async def test_changing_a_model_forgets_only_its_checks(admin, connection):

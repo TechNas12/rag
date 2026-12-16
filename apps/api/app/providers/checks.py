@@ -85,7 +85,17 @@ def opened_page_7(message: dict[str, Any]) -> bool:
 
 
 async def check_tools(client: ProviderClient, model: str) -> str:
-    message = await ask(client, model, "Use the tool to open page 7.", tools=[OPEN_PAGE])
+    question = "Use the tool to open page 7."
+    try:
+        message = await ask(client, model, question, tools=[OPEN_PAGE])
+    except ProviderError as error:
+        if error.status != 400:
+            raise
+        # Some models, such as GPT-6 Luna, take tools here only with their reasoning turned off.
+        try:
+            message = await ask(client, model, question, tools=[OPEN_PAGE], reasoning_effort="none")
+        except ProviderError:
+            raise error from None
     if not opened_page_7(message):
         raise ProviderError("The model didn't use the tool it was given. Deep search needs this.")
     return "Can use tools, which Deep search needs."
@@ -145,12 +155,3 @@ CHECKS = {
     "transcription": check_transcription,
     "vision": check_vision,
 }
-
-
-async def list_models(client: ProviderClient) -> list[str]:
-    items = (await client.get_json("/models")).get("data")
-    if not isinstance(items, list):
-        return []
-    ids = (item.get("id") for item in items if isinstance(item, dict))
-    # Gemini writes "models/name" here and expects "name" everywhere else.
-    return sorted({name.removeprefix("models/") for name in ids if isinstance(name, str)})

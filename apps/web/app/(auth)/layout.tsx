@@ -5,7 +5,7 @@ import { Folder } from "@/components/Folder";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[1000px] items-center justify-center gap-20 px-6 py-12 lg:justify-between">
-      <div aria-hidden className="night fixed inset-0 -z-10" />
+      <div aria-hidden className="night night-quiet fixed inset-0 -z-10" />
       <div className="hidden lg:block">
         <Folder size="2.5rem" open enter />
       </div>

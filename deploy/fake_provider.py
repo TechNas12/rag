@@ -20,11 +20,6 @@ class Provider(BaseHTTPRequestHandler):
         self.reply(401, {"error": {"message": "Unknown key"}})
         return False
 
-    def do_GET(self) -> None:
-        if self.allowed():
-            names = ["small-chat", "large-chat", "embedder", "listener"]
-            self.reply(200, {"data": [{"id": name} for name in names]})
-
     def do_POST(self) -> None:
         raw = self.rfile.read(int(self.headers["Content-Length"]))
         if not self.allowed():

@@ -240,8 +240,6 @@ class FakeProvider:
         path = request.url.path.removeprefix("/v1").removeprefix("/api/v1")
         if path in self.replies:
             return self.replies[path]
-        if path == "/models":
-            return httpx.Response(200, json={"data": [{"id": "b"}, {"id": "models/a"}, {"x": 1}]})
         if path == "/embeddings":
             size = json.loads(request.content).get("dimensions", 1536)
             return httpx.Response(200, json={"data": [{"embedding": [0.1] * size}]})

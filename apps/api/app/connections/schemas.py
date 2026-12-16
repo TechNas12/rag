@@ -83,7 +83,3 @@ class ConnectionOut(ModelNames):
     base_url: str
     key_hint: str | None
     checks: dict[Check, CheckResult]
-
-
-class ModelsOut(BaseModel):
-    models: list[str]

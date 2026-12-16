@@ -116,6 +116,41 @@ export function Checkbox({ label, hint, ...props }: ComponentProps<"input"> & Wo
   );
 }
 
+/** Copies text, and says so. `blocked` is what to do when the browser won't allow it. */
+export function CopyButton({
+  text,
+  blocked,
+  quiet,
+  children,
+}: {
+  text: string;
+  blocked: string;
+  quiet?: boolean;
+  children: ReactNode;
+}) {
+  const [note, setNote] = useState("");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNote("Copied");
+    } catch {
+      setNote(blocked);
+    }
+  }
+
+  return (
+    <>
+      <Button quiet={quiet} onClick={copy}>
+        {children}
+      </Button>
+      <span role="status" className="ml-4">
+        {note}
+      </span>
+    </>
+  );
+}
+
 type Choice = { title: string; text: string; art: ReactNode };
 
 /** A few options side by side, each with a small picture of what it does. */

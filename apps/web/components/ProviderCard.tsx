@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { ModelFields } from "@/components/ModelFields";
 import { Button, DeleteButton, Field, FormError } from "@/components/ui";
 import { patch, post, remove, type CheckResult, type Connection } from "@/lib/api";
 import { ABILITIES, checksFor, type Check } from "@/lib/providers";
-import { useLoaded } from "@/lib/useLoaded";
 import { useSubmit } from "@/lib/useSubmit";
 
 /** Looks like a password field, but browsers won't fill in or save a password here. */
@@ -18,13 +18,12 @@ export const secret = {
 
 type Props = {
   connection: Connection;
-  startEditing: boolean;
   onChange: (connection: Connection) => void;
   onDelete: () => void;
 };
 
-export function ProviderCard({ connection, startEditing, onChange, onDelete }: Props) {
-  const [editing, setEditing] = useState(startEditing);
+export function ProviderCard({ connection, onChange, onDelete }: Props) {
+  const [editing, setEditing] = useState(false);
   const [running, setRunning] = useState<Check | null>(null);
   const { sending, failure, submit } = useSubmit();
   const wanted = checksFor(connection);
@@ -133,8 +132,6 @@ function Result({ running, result }: { running: boolean; result?: CheckResult })
 }
 
 function EditForm({ connection, onDone }: { connection: Connection; onDone: (changed?: Connection) => void }) {
-  const list = useId();
-  const models = useLoaded<{ models: string[] }>(`/connections/${connection.id}/models`);
   const { sending, failure, submit } = useSubmit({
     name_taken: "name",
     key_needed: "api_key",
@@ -151,32 +148,9 @@ function EditForm({ connection, onDone }: { connection: Connection; onDone: (cha
 
   const errorFor = (field: string) => (failure?.field === field ? failure.message : undefined);
   return (
-    <form method="post" onSubmit={save} className="max-w-[480px]">
+    <form method="post" onSubmit={save} className="max-w-[620px]">
       <FormError>{!failure?.field && failure?.message}</FormError>
-      <datalist id={list}>
-        {models.data?.models.map((model) => <option key={model} value={model} />)}
-      </datalist>
-      {models.problem && (
-        <p role="status" className="mb-5 text-sm text-alert">
-          Couldn’t list the provider’s models. {models.problem} You can still type a model’s name.
-        </p>
-      )}
-      {ABILITIES.map(({ field, label, hint }) => (
-        <Field
-          key={field}
-          label={`${label} (optional)`}
-          name={field}
-          hint={hint}
-          list={list}
-          required={false}
-          maxLength={200}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          defaultValue={connection[field] ?? ""}
-          error={errorFor(field)}
-        />
-      ))}
+      <ModelFields preset={connection.preset} start={connection} errorFor={errorFor} />
       <Field label="Name" name="name" maxLength={60} defaultValue={connection.name} error={errorFor("name")} />
       {connection.preset === "custom" && (
         <Field

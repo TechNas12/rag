@@ -24,6 +24,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | Addresses | `/` is a public landing page, `/spaces` is the signed-in home. Signing in leads to `/spaces` |
 | 3D model | The landing page is one scroll-driven 3D story, drawn with three.js: scattered documents gather, are cut into passages, become points, go to the AI and end as an answer, with the sentences standing inside the scene. Its timing is in `apps/web/lib/model/timeline.ts`. On branch `landing-page`, to be merged to `main` later |
 | Provider addresses | Anyone can use `https` on the public internet. Only the admin can use `http` or the home network |
+| Default models | Each provider starts with low-cost defaults, kept in `apps/web/lib/providers.ts`; other names are typed, with a prompt to copy for finding them. Names go out of date, so check them now and then |
 | Master key | Locks provider keys. 64 hex characters in `MASTER_KEY`, kept outside the database and the repo |
 | Passwords | At least 8 characters (128 at most), with no rules about which ones |
 
@@ -33,7 +34,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 |---|---|---|
 | 0. Server check | Proof that the server can run this | Done, except two checks listed below |
 | 1. Foundation | Accounts, sign-in, deployment | In progress |
-| 2. Spaces and keys | Provider connections, spaces, all settings | Built on branch `phase-2-spaces`; a real provider key is still to be tried |
+| 2. Spaces and keys | Provider connections, spaces, all settings | Built on branch `phase-2-spaces`; tried with a real OpenAI key |
 | 3. First usable version | Add text documents, ask questions, cited answers, "How this answer was found" | Not started |
 | 4. Smart search | Method chosen per document, PageIndex trees, Deep mode | Not started |
 | 5. Media | Scans, images, audio, video, timestamps | Not started |
@@ -55,10 +56,13 @@ searches, and can open any answer to see how it was found. It runs on the home s
 - [x] Provider connections: encrypted keys, and a check for each ability
 - [x] Spaces, their settings and their models
 - [x] Screens for both, tested on production images with a fake provider
-- [ ] Sanket saves a real key and runs the checks
+- [x] Sanket saved a real key and ran the checks: everything passed except the embedding model, which was the wrong kind
+- [ ] Sanket switches to an embedding model that works, in the provider and in the space
 
 ## Still to check
 
+- The default models with real keys. They come from the providers' documentation and haven't been called yet
+- Phase 3: GPT-6 Luna accepts tools through `/chat/completions` only with `reasoning_effort: "none"`. The check handles this; Deep search must too
 - Tailscale port 8444 sending `/` to the web app and `/api` to the API. Needs Sanket's OK, before deploying
 - On deployment: the server needs its own `master_key` secret
 - PageIndex with the chosen provider. Needs a provider key, before phase 4

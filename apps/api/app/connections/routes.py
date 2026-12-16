@@ -11,11 +11,10 @@ from app.connections.schemas import (
     ConnectionIn,
     ConnectionOut,
     ConnectionPatch,
-    ModelsOut,
 )
 from app.db import Db
 from app.errors import AppError
-from app.providers.checks import CHECKS, Check, list_models
+from app.providers.checks import CHECKS, Check
 from app.providers.client import ProviderClient, ProviderError
 
 router = APIRouter(prefix="/api/connections", tags=["connections"])
@@ -55,18 +54,6 @@ async def change_connection(
 @router.delete("/{connection_id}", status_code=204)
 async def delete_connection(connection_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
     await service.delete(db, user.id, connection_id)
-
-
-@router.get("/{connection_id}/models")
-async def list_connection_models(
-    connection_id: uuid.UUID, user: CurrentUser, request: Request, db: Db
-) -> ModelsOut:
-    client = client_for(request, user, await service.get_connection(db, user.id, connection_id))
-    await db.commit()  # gives the database connection back while the provider answers
-    try:
-        return ModelsOut(models=await list_models(client))
-    except ProviderError as error:
-        raise AppError("provider_error", str(error), 502) from error
 
 
 @router.post("/{connection_id}/checks/{check}")

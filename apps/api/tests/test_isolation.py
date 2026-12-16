@@ -21,7 +21,7 @@ async def test_nobody_can_reach_another_persons_things(app, admin, member, new_c
             reply = await new_client.request(method.upper(), address, json=body)
             assert reply.status_code == 401, (method, path, reply.text)
             tried += 1
-    assert tried >= 7
+    assert tried >= 6
     assert (await member.get("/api/connections")).json() == []
     assert (await member.get("/api/spaces")).json() == []
     assert (await admin.get("/api/connections")).json() == [connection]

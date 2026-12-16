@@ -1,17 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { DefaultModels, ModelFields } from "@/components/ModelFields";
 import { ProviderCard, secret } from "@/components/ProviderCard";
 import { Button, Field, FormError, Select } from "@/components/ui";
 import { post, type Connection } from "@/lib/api";
-import { PRESETS, type Preset } from "@/lib/providers";
+import { DEFAULTS, PRESETS, type Preset } from "@/lib/providers";
 import { useLoaded } from "@/lib/useLoaded";
 import { useSubmit } from "@/lib/useSubmit";
 
 export default function ProvidersPage() {
   const { data: connections, setData, problem } = useLoaded<Connection[]>("/connections");
   const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState("");
   const empty = connections?.length === 0;
 
   return (
@@ -29,7 +29,6 @@ export default function ProvidersPage() {
             <ProviderCard
               key={connection.id}
               connection={connection}
-              startEditing={connection.id === added}
               onChange={(changed) =>
                 setData((all) => all!.map((one) => (one.id === changed.id ? changed : one)))
               }
@@ -44,7 +43,6 @@ export default function ProvidersPage() {
             onCancel={empty ? undefined : () => setAdding(false)}
             onAdded={(connection) => {
               setData([...connections, connection]);
-              setAdded(connection.id);
               setAdding(false);
             }}
           />
@@ -57,6 +55,7 @@ export default function ProvidersPage() {
 
 function AddForm({ onAdded, onCancel }: { onAdded: (made: Connection) => void; onCancel?: () => void }) {
   const [preset, setPreset] = useState<Preset>("openrouter");
+  const [choosing, setChoosing] = useState(false);
   const { sending, failure, submit } = useSubmit({ name_taken: "name", address_not_allowed: "base_url" });
   const custom = preset === "custom";
 
@@ -76,7 +75,10 @@ function AddForm({ onAdded, onCancel }: { onAdded: (made: Connection) => void; o
         name="preset"
         options={PRESETS}
         value={preset}
-        onChange={(event) => setPreset(event.target.value as Preset)}
+        onChange={(event) => {
+          setPreset(event.target.value as Preset);
+          setChoosing(false);
+        }}
       />
       <Field
         key={preset}
@@ -99,11 +101,15 @@ function AddForm({ onAdded, onCancel }: { onAdded: (made: Connection) => void; o
       <Field
         label={custom ? "Key (if it needs one)" : "Key"}
         name="api_key"
-        hint="You’ll choose the models after saving."
         {...secret}
         required={!custom}
         error={errorFor("api_key")}
       />
+      {custom || choosing ? (
+        <ModelFields key={`models-${preset}`} preset={preset} start={DEFAULTS[preset]} errorFor={errorFor} />
+      ) : (
+        <DefaultModels preset={preset} onChange={() => setChoosing(true)} />
+      )}
       <div className="flex gap-3">
         <Button type="submit" disabled={sending}>
           {sending ? "Saving…" : "Save provider"}

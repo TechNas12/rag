@@ -27,14 +27,25 @@ test("from a provider key to a space with its own settings", async ({ browser })
   await test.step("a wrong key is explained", async () => {
     await page.getByRole("main").getByRole("link", { name: "AI provider" }).click();
     await fitsTheScreen(page, "desktop-providers-empty");
+    await page.getByLabel("Provider").selectOption("anthropic");
+    await expect(page.getByText("claude-haiku-5-5").first()).toBeVisible();
+    await expect(page.getByText("Not available here. Add another provider for this.")).toHaveCount(2);
+    await page.getByLabel("Provider").selectOption("openai");
+    await expect(page.getByText("text-embedding-3-small")).toBeVisible();
+    await button("Use other models").click();
+    await expect(page.getByLabel("Transcription model")).toHaveValue("gpt-transcribe");
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await button("Copy prompt").click();
+    await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("models from OpenAI");
+    await fitsTheScreen(page, "desktop-provider-models");
     await page.getByLabel("Provider").selectOption("custom");
+    await expect(page.getByLabel("Transcription model")).toHaveValue("");
     await page.getByLabel("Name").fill("Home proxy");
     await page.getByLabel("Address").fill("http://provider:9000/v1");
     await page.getByLabel("Key").fill("wrong-key-0000");
-    await button("Save provider").click();
-    await expect(page.getByText(/refused this key/)).toBeVisible();
     await page.getByLabel("Answering model").fill("small-chat");
-    await button("Save").click();
+    await button("Save provider").click();
     await button("Check models").click();
     await expect(page.getByText(/^Failed: The provider refused this key/).first()).toBeVisible();
   });

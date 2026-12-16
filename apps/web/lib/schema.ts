@@ -228,23 +228,6 @@ export interface paths {
         patch: operations["change_connection_api_connections__connection_id__patch"];
         trace?: never;
     };
-    "/api/connections/{connection_id}/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Connection Models */
-        get: operations["list_connection_models_api_connections__connection_id__models_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/connections/{connection_id}/checks/{check}": {
         parameters: {
             query?: never;
@@ -567,11 +550,6 @@ export interface components {
             connection_id: string;
             /** Model */
             model: string;
-        };
-        /** ModelsOut */
-        ModelsOut: {
-            /** Models */
-            models: string[];
         };
         /** NewInviteOut */
         NewInviteOut: {
@@ -1231,37 +1209,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConnectionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_connection_models_api_connections__connection_id__models_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelsOut"];
                 };
             };
             /** @description Validation Error */

@@ -17,7 +17,7 @@ SIZE_LIMIT = 8 * 1024 * 1024
 REFUSALS = {
     401: "The provider refused this key.",
     402: "The provider says this account has no credit left.",
-    403: "The provider refused this key.",
+    403: "The provider didn't allow this.",
     404: "The provider doesn't know this model or address.",
     429: "The provider's limit was reached. Wait a little, or check your plan there.",
 }
@@ -112,13 +112,8 @@ class ProviderClient:
     ) -> dict[str, Any]:
         return await self._send("POST", path, data=fields, files={"file": file})
 
-    def _headers(self, path: str) -> dict[str, str]:
-        if self._key is None:
-            return {}
-        if path == "/models" and httpx.URL(self.base_url).host == "api.anthropic.com":
-            # Its list of models isn't part of its OpenAI-compatible side.
-            return {"x-api-key": self._key, "anthropic-version": "2023-06-01"}
-        return {"Authorization": f"Bearer {self._key}"}
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self._key}"} if self._key else {}
 
     async def _send(self, method: str, path: str, **content: Any) -> dict[str, Any]:
         transport = self._transport or (
@@ -134,7 +129,7 @@ class ProviderClient:
                     transport=transport,
                     trust_env=False,
                     timeout=self.time_limit,
-                    headers=self._headers(path),
+                    headers=self._headers(),
                 ) as client,
                 client.stream(method, self.base_url + path, **content) as response,
             ):

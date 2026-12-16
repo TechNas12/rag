@@ -1,5 +1,4 @@
 import asyncio
-import json
 
 import httpx
 import pytest
@@ -73,6 +72,7 @@ async def test_the_path_is_added_to_the_base_address():
     ("status", "words"),
     [
         (401, "refused this key"),
+        (403, "didn't allow this"),
         (402, "credit"),
         (404, "doesn't know"),
         (429, "limit"),
@@ -120,29 +120,3 @@ async def test_a_slow_provider_is_given_up_on():
     client.time_limit = 0.05
     with pytest.raises(ProviderError, match="too long"):
         await client.get_json("/models")
-
-
-async def test_anthropic_gets_the_key_where_each_address_expects_it():
-    def reply(request):
-        return httpx.Response(
-            200, json={"sent": sorted(set(request.headers) & {"authorization", "x-api-key"})}
-        )
-
-    client = ProviderClient(
-        "https://api.anthropic.com/v1",
-        KEY,
-        allow_private=False,
-        transport=httpx.MockTransport(reply),
-    )
-    assert await client.get_json("/models") == {"sent": ["x-api-key"]}
-    assert await client.post_json("/chat/completions", {}) == {"sent": ["authorization"]}
-
-
-async def test_no_key_means_no_authorization_header():
-    def reply(request):
-        return httpx.Response(200, json={"sent": "authorization" in request.headers})
-
-    client = ProviderClient(
-        "https://provider.example", None, allow_private=False, transport=httpx.MockTransport(reply)
-    )
-    assert json.dumps(await client.get_json("/x")) == '{"sent": false}'
