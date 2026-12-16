@@ -90,8 +90,9 @@ test("accounts, from an empty server to a second person", async ({ browser }) =>
   });
 
   await test.step("the second person joins and has no admin pages", async () => {
-    await guest.goto("/login");
+    // Opened in the tab that just said "You need an invite", so only the part after # changes.
     await guest.goto(inviteLink);
+    await expect(guest.getByRole("heading", { name: "Create your account" })).toBeVisible();
     await fitsTheScreen(guest, "phone-signup");
     await signUp(guest, { ...GUEST, username: ADMIN.username });
     await expect(guest.getByLabel("Username")).toHaveAccessibleDescription(/taken|already/);

@@ -104,6 +104,16 @@ async def create_reset(db: AsyncSession, user: User) -> tuple[str, datetime]:
     return raw, expires_at
 
 
+async def lock_password(db: AsyncSession, user: User) -> str:
+    """The stored hash, which can't change until this transaction ends.
+
+    Checking a password takes a while, and it can be replaced in the meantime. Everything that
+    replaces a password or signs someone in with one takes this lock before touching sessions.
+    """
+    query = select(User.password_hash).where(User.id == user.id).with_for_update(key_share=True)
+    return (await db.execute(query)).scalar_one()
+
+
 async def reset_password(db: AsyncSession, raw: str, password: str) -> None:
     query = (
         delete(PasswordReset)
@@ -121,7 +131,9 @@ async def reset_password(db: AsyncSession, raw: str, password: str) -> None:
             410,
         )
     user = await get_user(db, user_id)
-    user.password_hash = await hash_password(password)
+    new_hash = await hash_password(password)
+    await lock_password(db, user)
+    user.password_hash = new_hash
     await db.execute(delete(Session).where(Session.user_id == user.id))
     await clear_attempts(db, user.username)
 
@@ -129,9 +141,16 @@ async def reset_password(db: AsyncSession, raw: str, password: str) -> None:
 async def change_password(
     db: AsyncSession, user: User, current: str, new: str, session_raw: str
 ) -> None:
-    if not await verify_password(current, user.password_hash):
-        raise AppError("wrong_password", "Your current password isn't right.", 403)
-    user.password_hash = await hash_password(new)
+    wrong = AppError("wrong_password", "Your current password isn't right.", 403)
+    checked = user.password_hash
+    if not await verify_password(current, checked):
+        raise wrong
+    new_hash = await hash_password(new)
+    # The reset link goes first, in the same order as reset_password, so the two can't deadlock.
+    await db.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    if await lock_password(db, user) != checked:
+        raise wrong
+    user.password_hash = new_hash
     others = Session.token_hash != hash_token(session_raw)
     await db.execute(delete(Session).where(Session.user_id == user.id, others))
 
@@ -146,8 +165,9 @@ async def log_in(db: AsyncSession, details: LoginIn, address: str) -> User:
     # One limit per account, whether the person types their username or email.
     key = user.username if user else details.identifier
     await begin_attempt(db, key, address)
-    matches = await verify_password(details.password, user.password_hash if user else DUMMY_HASH)
-    if user is None or not matches:
+    checked = user.password_hash if user else DUMMY_HASH
+    matches = await verify_password(details.password, checked)
+    if user is None or not matches or await lock_password(db, user) != checked:
         raise AppError("bad_credentials", "That username or password isn't right.", 401)
     await clear_attempts(db, key)
     return user

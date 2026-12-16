@@ -5,7 +5,14 @@ export const AUTH_PAGES = ["/login", "/signup", "/reset"];
 export function safeReturnTo(value: string | null): string {
   if (!value?.startsWith("/")) return "/";
   // Let the URL parser decide, because browsers read "/\evil" and "/<tab>/evil" as other sites.
-  const url = URL.parse(value, BASE);
-  if (!url || url.origin !== BASE || AUTH_PAGES.includes(url.pathname)) return "/";
+  let url: URL;
+  try {
+    url = new URL(value, BASE);
+  } catch {
+    return "/";
+  }
+  // "/.//evil" stays on our site here, but its tidied path "//evil" would open another one.
+  if (url.origin !== BASE || url.pathname.startsWith("//")) return "/";
+  if (AUTH_PAGES.includes(url.pathname)) return "/";
   return url.pathname + url.search + url.hash;
 }

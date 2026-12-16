@@ -26,6 +26,7 @@ def make_engine(database_url: str) -> AsyncEngine:
         pool_size=5,
         max_overflow=5,
         pool_pre_ping=True,
+        hide_parameters=True,  # keeps emails and password hashes out of error logs
         connect_args={"connect_timeout": 3},
     )
 

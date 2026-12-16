@@ -45,7 +45,16 @@ npx pnpm@12.28.0 install
 npx pnpm@12.28.0 dev
 ```
 
-Open http://localhost:3010 and create the first account. The password in `compose.dev.yaml` is a throwaway one for a
+Open http://localhost:3010 in Chrome or Firefox and create the first account. Use `localhost`, not `127.0.0.1`, because
+the app only accepts changes from its own address. Safari refuses the app's secure sign-in cookie without HTTPS.
+
+If the admin forgets their password, make a reset link on the machine that runs the API:
+
+```sh
+docker compose -f deploy/compose.dev.yaml exec api python -m app.cli reset-link <username or email>
+```
+
+The password in `compose.dev.yaml` is a throwaway one for a
 database that no other computer can reach.
 
 On Windows, `dev.sh` runs the same Docker commands inside a WSL distribution named `rag-dev`.

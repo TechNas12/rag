@@ -18,10 +18,18 @@ export default function SignupPage() {
   });
 
   useEffect(() => {
-    const invited = new URLSearchParams(location.hash.slice(1)).has("invite");
-    api<SignupStatus>("/auth/signup-status")
-      .then((status) => setMode(status.open ? "first" : invited ? "invited" : "closed"))
-      .catch(() => setMode("failed"));
+    function chooseMode() {
+      api<SignupStatus>("/auth/signup-status")
+        .then((status) => {
+          const invited = new URLSearchParams(location.hash.slice(1)).has("invite");
+          setMode(status.open ? "first" : invited ? "invited" : "closed");
+        })
+        .catch(() => setMode("failed"));
+    }
+    chooseMode();
+    // Opening an invite link in a tab that is already here doesn't reload the page.
+    window.addEventListener("hashchange", chooseMode);
+    return () => window.removeEventListener("hashchange", chooseMode);
   }, []);
 
   function signUp(event: FormEvent<HTMLFormElement>) {
