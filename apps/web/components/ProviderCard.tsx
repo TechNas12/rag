@@ -45,9 +45,9 @@ export function ProviderCard({ connection, startEditing, onChange, onDelete }: P
     });
 
   return (
-    <li className="border-b border-line py-7">
-      <h2 className="text-xl break-words">{connection.name}</h2>
-      <p className="mb-5 break-words text-muted">
+    <li className="panel p-6 sm:p-9">
+      <h2 className="text-2xl break-words">{connection.name}</h2>
+      <p className="mb-7 break-words text-muted">
         {new URL(connection.base_url).host}
         {connection.key_hint ? `, key ending in ${connection.key_hint}` : ", no key"}
       </p>
@@ -63,12 +63,17 @@ export function ProviderCard({ connection, startEditing, onChange, onDelete }: P
         />
       ) : (
         <>
-          <dl className="mb-6 space-y-4">
+          <dl className="mb-7 grid gap-3 sm:grid-cols-2">
             {ABILITIES.map(({ field, label, checks }) => (
-              <div key={field} className="sm:grid sm:grid-cols-[11rem_1fr] sm:gap-4">
-                <dt className="text-muted">{label}</dt>
+              <div
+                key={field}
+                className={`rounded-2xl border p-5 ${connection[field] ? "border-line bg-black/30" : "border-dashed border-line"}`}
+              >
+                <dt className="text-sm text-muted">{label}</dt>
                 <dd className="min-w-0">
-                  <p className="break-words">{connection[field] ?? "Not chosen"}</p>
+                  <p className={`text-lg break-words ${connection[field] ? "" : "text-muted"}`}>
+                    {connection[field] ?? "Not chosen"}
+                  </p>
                   {connection[field] &&
                     checks.map((check) => (
                       <Result key={check} running={running === check} result={connection.checks[check]} />
@@ -105,12 +110,25 @@ export function ProviderCard({ connection, startEditing, onChange, onDelete }: P
 }
 
 function Result({ running, result }: { running: boolean; result?: CheckResult }) {
-  if (running) return <p className="text-sm text-muted">Checking…</p>;
+  if (running) {
+    return (
+      <p className="mt-2 flex items-center gap-2.5 text-sm text-soft">
+        <span aria-hidden className="size-4 rounded-full border-2 border-sage border-t-transparent motion-safe:animate-spin" />
+        Checking…
+      </p>
+    );
+  }
   if (!result) return null;
   return (
-    <p className={`text-sm break-words ${result.ok ? "text-sage" : "text-alert"}`}>
-      {result.ok ? "Works" : "Failed"}: {result.message}
-    </p>
+    <div className={`mt-2 flex gap-2.5 text-sm ${result.ok ? "text-sage" : "text-alert"}`}>
+      <svg viewBox="0 0 16 16" aria-hidden className="mt-0.5 size-4 shrink-0">
+        <circle cx="8" cy="8" r="8" fill="currentColor" />
+        <path d={result.ok ? "M4.5 8.3 7 10.7l4.5-5" : "M5.5 5.5l5 5m0-5-5 5"} stroke="#0b0d0c" strokeWidth="1.8" fill="none" />
+      </svg>
+      <p className="min-w-0 break-words">
+        {result.ok ? "Works" : "Failed"}: {result.message}
+      </p>
+    </div>
   );
 }
 

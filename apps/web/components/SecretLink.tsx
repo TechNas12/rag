@@ -21,7 +21,7 @@ export function SecretLink({ link, label }: { link: Link; label: string }) {
   }
 
   return (
-    <div className="my-5 rounded-lg bg-field p-5">
+    <div className="my-5 rounded-2xl bg-black/40 p-5">
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{label}</span>
         <input

@@ -2,50 +2,98 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { Folder, hueOf } from "@/components/Folder";
+import { Route } from "@/components/spaces/Route";
 import { buttonLook, FormError } from "@/components/ui";
-import type { Space } from "@/lib/api";
+import type { Connection, Space } from "@/lib/api";
+import { modelState } from "@/lib/route";
 import { useLoaded } from "@/lib/useLoaded";
-
-const NEEDED = { chat: "answering", embedding: "finding passages" } as const;
 
 export default function SpacePage() {
   const { id } = useParams<{ id: string }>();
   const { data: space, problem } = useLoaded<Space>(`/spaces/${id}`);
-  if (!space) return <FormError>{problem}</FormError>;
+  const connections = useLoaded<Connection[]>("/connections");
+  if (!space || !connections.data) return <FormError>{problem || connections.problem}</FormError>;
 
-  const missing = (["chat", "embedding"] as const).filter((role) => !space.models[role]);
+  const chat = modelState(space, connections.data, "chat");
+  const embedding = modelState(space, connections.data, "embedding");
   return (
     <>
       <title>{`${space.name} | Sourcebook`}</title>
-      <div className="mb-3 flex items-start justify-between gap-4">
-        <h1 className="min-w-0 text-3xl break-words">{space.name}</h1>
-        <Link href={`/spaces/${id}/settings`} className={buttonLook(true)}>
-          Settings
-        </Link>
-      </div>
-      {space.description && <p className="max-w-[60ch] text-lg whitespace-pre-line text-muted">{space.description}</p>}
+      <section
+        className="panel mb-6 flex flex-col items-center gap-x-14 gap-y-9 overflow-hidden px-6 py-12 sm:px-12 md:flex-row md:py-14"
+        style={{
+          backgroundImage: `radial-gradient(34rem 24rem at 12% 110%, color-mix(in oklab, ${hueOf(id)} 38%, transparent), transparent), linear-gradient(170deg, rgb(52 58 54 / 0.72), rgb(22 25 23 / 0.78))`,
+        }}
+      >
+        <Folder hue={hueOf(id)} size="clamp(1.15rem, 4.5vw, 1.6rem)" open enter />
+        <div className="min-w-0 text-center md:text-left">
+          <h1 className="text-4xl break-words sm:text-5xl">{space.name}</h1>
+          {space.description && (
+            <p className="mt-3 max-w-[52ch] text-lg whitespace-pre-line text-soft">{space.description}</p>
+          )}
+          <Link href={`/spaces/${id}/settings`} className={`mt-7 ${buttonLook(true)}`}>
+            Settings
+          </Link>
+        </div>
+      </section>
 
-      <div className="mt-10 border-t border-line pt-8">
-        {missing.length > 0 ? (
-          <>
-            <h2 className="mb-2 text-xl">This space needs a model</h2>
-            <p className="max-w-[60ch]">
-              Nothing is chosen yet for {missing.map((role) => NEEDED[role]).join(" or ")}. Connect an{" "}
-              <Link href="/providers" className="text-link">
-                AI provider
-              </Link>
-              , then choose its models in this space’s settings.
-            </p>
-          </>
-        ) : (
-          <>
-            <h2 className="mb-2 text-xl">Ready for documents</h2>
-            <p className="max-w-[60ch]">
-              The models are chosen. Adding documents and asking questions come in the next version.
-            </p>
-          </>
-        )}
-      </div>
+      <section className="panel px-6 py-9 sm:px-12 sm:py-11">
+        <Next chat={chat.state} embedding={embedding.state} />
+        <div className="mt-10">
+          <Route space={space} chat={chat} embedding={embedding} />
+        </div>
+      </section>
+    </>
+  );
+}
+
+type State = ReturnType<typeof modelState>["state"];
+
+/** The one thing to do before this space can answer. */
+function Next({ chat, embedding }: { chat: State; embedding: State }) {
+  const states = [chat, embedding];
+  const providers = (
+    <Link href="/providers" className="text-link">
+      AI provider
+    </Link>
+  );
+  if (states.includes("missing")) {
+    return (
+      <>
+        <h2 className="mb-2 text-2xl">This space needs a model</h2>
+        <p className="max-w-[60ch] text-soft">
+          Connect an {providers}, then choose its models in this space’s settings.
+        </p>
+      </>
+    );
+  }
+  if (states.includes("failed")) {
+    return (
+      <>
+        <h2 className="mb-2 text-2xl">A model needs changing</h2>
+        <p className="max-w-[60ch] text-soft">
+          One of these didn’t pass its check. See why under your {providers}, then choose another in settings.
+        </p>
+      </>
+    );
+  }
+  if (states.includes("unchecked")) {
+    return (
+      <>
+        <h2 className="mb-2 text-2xl">Check your models</h2>
+        <p className="max-w-[60ch] text-soft">
+          They’re chosen, but not proven yet. Open your {providers} and press Check models.
+        </p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h2 className="mb-2 text-2xl">Ready for documents</h2>
+      <p className="max-w-[60ch] text-soft">
+        Both models work. Adding documents and asking questions come in the next version.
+      </p>
     </>
   );
 }

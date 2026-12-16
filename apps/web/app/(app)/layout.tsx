@@ -44,7 +44,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   );
   return (
     <SessionContext value={user}>
-      <header className="flex min-h-16 items-center justify-between gap-4 px-6 sm:px-7">
+      <div aria-hidden className="night fixed inset-0 -z-10" />
+      <header className="sticky top-0 z-30 border-b border-white/5 bg-black/55 backdrop-blur-lg">
+        <div className="mx-auto flex min-h-16 max-w-[1120px] items-center justify-between gap-4 px-6">
         <Link href="/spaces" className="inline-flex min-h-11 items-center text-lg font-medium tracking-tight">
           Sourcebook
         </Link>
@@ -53,8 +55,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           {user.is_admin && tab("/admin", "People")}
           {tab("/account", user.username)}
         </nav>
+        </div>
       </header>
-      <main className="mx-auto max-w-[728px] px-6 pt-10 pb-20">{children}</main>
+      <main className="mx-auto max-w-[1120px] px-6 pt-10 pb-24 sm:pt-14">{children}</main>
     </SessionContext>
   );
 }

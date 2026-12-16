@@ -1,14 +1,15 @@
 @import "tailwindcss";
+@import "./styles/folder.css";
 
-/* The Charcoal style. See docs/prototypes/style-options.html. */
+/* Black stone, paper and soft green light. The landing page and the app share it. */
 @theme {
   --font-sans: "Instrument Sans Variable", Arial, sans-serif;
-  --color-ground: #1c1c1c;
-  --color-field: #262626;
+  --color-ground: #000;
+  --color-field: #191c1a;
   --color-ink: #f1f1ef;
   --color-soft: #d8d9d4;
   --color-muted: #b3b5ae;
-  --color-line: #383a37;
+  --color-line: #2e322f;
   --color-edge: #7a7f77;
   --color-sage: #a3bba2;
   --color-on-sage: #161a16;
@@ -143,10 +144,6 @@
   }
 }
 
-html:has(.night) {
-  background: #000;
-}
-
 /* Black, with two soft pools of light and film grain so it doesn't look flat. */
 @utility night {
   background:
@@ -160,6 +157,16 @@ html:has(.night) {
     opacity: 0.2;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+}
+
+/* A slab of dark stone for things to sit on, lit from above. */
+@utility panel {
+  border-radius: 1.25rem;
+  background: linear-gradient(170deg, rgb(52 58 54 / 0.72), rgb(22 25 23 / 0.78));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.11),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04),
+    0 18px 40px -18px rgb(0 0 0 / 0.8);
 }
 
 @utility text-link {

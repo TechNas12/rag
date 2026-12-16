@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ModelPicker } from "@/components/spaces/ModelPicker";
-import { Section, SettingsFields } from "@/components/spaces/SettingsFields";
+import { Section, SECTIONS, SettingsFields } from "@/components/spaces/SettingsFields";
 import { Button, DeleteButton, Field, FormError, TextArea } from "@/components/ui";
 import { patch, remove, type Connection, type Space } from "@/lib/api";
 import { readSettings } from "@/lib/spaceForm";
@@ -56,13 +56,29 @@ function SettingsForm({ space, connections }: { space: Space; connections: Conne
       <Link href={`/spaces/${space.id}`} className="text-link inline-flex min-h-11 items-center break-words">
         Back to {name}
       </Link>
-      <h1 className="mt-2 mb-3 text-3xl">Space settings</h1>
-      <p className="mb-10 max-w-[60ch] text-muted">
+      <h1 className="mt-2 mb-4 text-4xl sm:text-5xl">Space settings</h1>
+      <p className="mb-10 max-w-[60ch] text-lg text-soft">
         These are saved now, and start to matter once you can add documents and ask questions.
       </p>
 
+      <div className="gap-10 lg:grid lg:grid-cols-[13rem_1fr]">
+      <nav aria-label="Settings" className="sticky top-28 hidden self-start lg:block">
+        <ul className="border-l border-line">
+          {Object.entries(SECTIONS).map(([key, title]) => (
+            <li key={key}>
+              <a
+                href={`#${key}`}
+                className="-ml-px flex min-h-11 items-center border-l-2 border-transparent pl-5 text-muted transition hover:border-sage hover:text-ink"
+              >
+                {title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="min-w-0">
       <form method="post" onSubmit={save} onChange={() => setState("changed")}>
-        <Section title="Name and purpose">
+        <Section id="about">
           <Field label="Name" name="name" maxLength={60} defaultValue={space.name} error={errorFor("name")} />
           <TextArea
             label="What it’s for (optional)"
@@ -73,12 +89,12 @@ function SettingsForm({ space, connections }: { space: Space; connections: Conne
             error={errorFor("description")}
           />
         </Section>
-        <Section title="Models">
+        <Section id="models">
           <ModelPicker connections={connections} models={models} onChange={setModels} />
         </Section>
         <SettingsFields settings={space.settings} errorFor={errorFor} />
 
-        <div className="sticky bottom-0 -mx-6 border-t border-line bg-ground px-6 py-4">
+        <div className="sticky bottom-4 z-20 rounded-2xl border border-edge/60 bg-field px-6 py-4 shadow-[0_-12px_40px_rgb(0_0_0/0.6)] sm:px-9">
           <FormError>{failure && `Not saved. ${failure.message}`}</FormError>
           <div className="flex items-center gap-4">
             <Button type="submit" disabled={sending}>
@@ -92,8 +108,8 @@ function SettingsForm({ space, connections }: { space: Space; connections: Conne
         </div>
       </form>
 
-      <section className="mt-12">
-        <h2 className="mb-2 text-xl">Delete this space</h2>
+      <section className="mt-14 px-6 sm:px-9">
+        <h2 className="mb-2 text-2xl">Delete this space</h2>
         <p className="mb-5 text-muted">Everything in it goes too. Your AI providers stay.</p>
         <DeleteButton
           what={name}
@@ -107,6 +123,8 @@ function SettingsForm({ space, connections }: { space: Space; connections: Conne
           }
         />
       </section>
+      </div>
+      </div>
     </>
   );
 }

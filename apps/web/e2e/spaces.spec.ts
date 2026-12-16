@@ -64,7 +64,7 @@ test("from a provider key to a space with its own settings", async ({ browser })
       await page.getByRole("group", { name: role }).getByLabel("Provider").selectOption("Home proxy");
     }
     await expect(page.getByRole("group", { name: "Answers" }).getByLabel("Model")).toHaveValue("small-chat");
-    await page.getByLabel("How to search").selectOption("deep");
+    await page.getByText("Several steps, for harder questions.").click();
     await page.getByLabel("Passages sent to the AI").fill("12");
     await page.getByLabel("Marathi").check();
     await page.getByLabel("Passage length").fill("100");
@@ -76,7 +76,7 @@ test("from a provider key to a space with its own settings", async ({ browser })
     await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByLabel("How to search")).toHaveValue("deep");
+    await expect(page.getByRole("radio", { name: /^Deep/ })).toBeChecked();
     await expect(page.getByLabel("Passages sent to the AI")).toHaveValue("12");
     await expect(page.getByLabel("Marathi")).toBeChecked();
     await expect(page.getByRole("group", { name: "Embedding" }).getByLabel("Model")).toHaveValue("embedder");
@@ -100,7 +100,7 @@ test("from a provider key to a space with its own settings", async ({ browser })
     await expect(page.getByRole("heading", { name: "Ready for documents" })).toBeVisible();
     await fitsTheScreen(page, "phone-space");
     await page.getByRole("link", { name: "Settings" }).click();
-    await expect(page.getByLabel("How to search")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Search", exact: true })).toBeVisible();
     await fitsTheScreen(page, "phone-space-settings");
   });
 

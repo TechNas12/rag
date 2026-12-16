@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Checkbox, Field, Select, TextArea } from "@/components/ui";
+import { Checkbox, Choices, Field, Select, TextArea } from "@/components/ui";
 import type { SpaceSettings } from "@/lib/api";
 
 const SCAN_LANGUAGES = {
@@ -15,14 +15,34 @@ const KEYWORD_LANGUAGES = {
   simple: "Another, or a mix (exact words only)",
 };
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+/** Where the list at the side of the page leads. */
+export const SECTIONS = {
+  about: "Name and purpose",
+  models: "Models",
+  search: "Search",
+  deep: "Deep search limits",
+  answers: "Answers",
+  documents: "Documents",
+  media: "Pictures and originals",
+};
+
+export function Section({ id, children }: { id: keyof typeof SECTIONS; children: ReactNode }) {
   return (
-    <section className="mb-12">
-      <h2 className="mb-5 text-xl">{title}</h2>
+    <section id={id} className="panel mb-5 scroll-mt-24 p-6 sm:p-9">
+      <h2 className="mb-6 text-2xl">{SECTIONS[id]}</h2>
       {children}
     </section>
   );
 }
+
+const art = (children: ReactNode) => (
+  <svg viewBox="0 0 120 56" className="w-full fill-none stroke-current" strokeWidth="2.5" strokeLinecap="round">
+    {children}
+  </svg>
+);
+const dot = (x: number, y: number) => <circle key={`${x} ${y}`} cx={x} cy={y} r="4.5" className="fill-current" />;
+const lines = (...widths: number[]) =>
+  art(widths.map((width, i) => <path key={i} d={`M12 ${28 + (i - (widths.length - 1) / 2) * 9}h${width}`} />));
 
 type Props = { settings: SpaceSettings; errorFor: (field: string) => string | undefined };
 
@@ -42,15 +62,27 @@ export function SettingsFields({ settings, errorFor }: Props) {
 
   return (
     <>
-      <Section title="Search">
-        <Select
+      <Section id="search">
+        <Choices
           label="How to search"
           name="mode"
           defaultValue={search.mode}
           options={{
-            auto: "Auto: decide for each question",
-            quick: "Quick: one search, fast and cheap",
-            deep: "Deep: several steps, for harder questions",
+            auto: {
+              title: "Auto",
+              text: "Decides for each question.",
+              art: art(<>{[[14, 28], [104, 14], [104, 42]].map(([x, y]) => dot(x!, y!))}<path d="M22 28h24L94 14M46 28l48 14" /></>),
+            },
+            quick: {
+              title: "Quick",
+              text: "One search. Fast and cheap.",
+              art: art(<>{[[14, 28], [104, 28]].map(([x, y]) => dot(x!, y!))}<path d="M24 28h66m-9-8 9 8-9 8" /></>),
+            },
+            deep: {
+              title: "Deep",
+              text: "Several steps, for harder questions.",
+              art: art(<>{[[14, 42], [38, 14], [62, 42], [84, 14], [104, 42]].map(([x, y]) => dot(x!, y!))}<path d="m18 37 16-18m8 0 16 18m8 0 14-18m8 0 13 18" /></>),
+            },
           }}
         />
         <label className="mb-6 block">
@@ -87,7 +119,7 @@ export function SettingsFields({ settings, errorFor }: Props) {
         />
       </Section>
 
-      <Section title="Deep search limits">
+      <Section id="deep">
         <div className="grid gap-x-4 sm:grid-cols-3">
           <Field label="Steps" hint="1 to 20." {...number("max_steps", deep.max_steps, 1, 20)} />
           <Field label="Seconds" hint="10 to 300." {...number("time_limit", deep.time_limit, 10, 300)} />
@@ -95,20 +127,26 @@ export function SettingsFields({ settings, errorFor }: Props) {
         </div>
       </Section>
 
-      <Section title="Answers">
+      <Section id="answers">
         <Checkbox
           label="Answer only from the documents"
           hint="If they don’t hold the answer, it says so instead of guessing."
           name="strict"
           defaultChecked={answers.strict}
         />
-        <div className="mt-5 grid gap-x-4 sm:grid-cols-2">
-          <Select
+        <div className="mt-6">
+          <Choices
             label="Length"
             name="style"
             defaultValue={answers.style}
-            options={{ short: "Short", balanced: "Balanced", detailed: "Detailed" }}
+            options={{
+              short: { title: "Short", text: "A sentence or two.", art: lines(60) },
+              balanced: { title: "Balanced", text: "A clear paragraph.", art: lines(96, 84, 48) },
+              detailed: { title: "Detailed", text: "Everything relevant.", art: lines(96, 88, 96, 80, 60) },
+            }}
           />
+        </div>
+        <div className="grid gap-x-4 sm:grid-cols-2">
           <Field
             label="Language (optional)"
             name="language"
@@ -134,7 +172,7 @@ export function SettingsFields({ settings, errorFor }: Props) {
         />
       </Section>
 
-      <Section title="Documents">
+      <Section id="documents">
         <Select
           label="How to cut documents into passages"
           name="strategy"
@@ -190,7 +228,7 @@ export function SettingsFields({ settings, errorFor }: Props) {
         </fieldset>
       </Section>
 
-      <Section title="Pictures and originals">
+      <Section id="media">
         <Checkbox
           label="Let the provider see images and video frames"
           hint="Off means pictures never leave your server. Only text read from them is used."

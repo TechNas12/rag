@@ -19,7 +19,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | Pictures sent to the provider | Chosen per space, off by default |
 | Development | On Sanket's PC; the server only runs finished images |
 | Laya | Skipped for now |
-| Style | Charcoal: dark grey, soft green, one reading column, sources that unfold under the answer ([prototype](docs/prototypes/style-options.html)) |
+| Style | Black stone, paper and soft green light, shared by the landing page and the app. Each space is a coloured folder of papers, and its page shows the route a question takes |
 | Name | "Sourcebook" is a placeholder |
 | Addresses | `/` is a public landing page, `/spaces` is the signed-in home. Signing in leads to `/spaces` |
 | 3D model | The landing page is one scroll-driven 3D story, drawn with three.js: scattered documents gather, are cut into passages, become points, go to the AI and end as an answer, with the sentences standing inside the scene. Its timing is in `apps/web/lib/model/timeline.ts`. On branch `landing-page`, to be merged to `main` later |

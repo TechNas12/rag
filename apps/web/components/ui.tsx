@@ -6,15 +6,18 @@ type ButtonProps = ComponentProps<"button"> & { quiet?: boolean };
 
 /** For a link that looks like a button, too. */
 export const buttonLook = (quiet = false) =>
-  `inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-5 font-medium transition active:scale-[.98] disabled:opacity-60 ${
-    quiet ? "border border-edge hover:border-ink" : "bg-sage text-on-sage hover:brightness-110"
+  `inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-5 font-medium transition active:scale-[.98] disabled:opacity-60 ${
+    quiet
+      ? "border border-edge bg-white/5 hover:border-ink hover:bg-white/10"
+      : "bg-linear-to-b from-[#b9d0b7] to-[#93af92] text-on-sage shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_8px_24px_-8px_rgb(163_187_162/0.55)] hover:brightness-110"
   }`;
 
 export function Button({ quiet, className = "", ...props }: ButtonProps) {
   return <button type="button" className={`${buttonLook(quiet)} ${className}`} {...props} />;
 }
 
-const BOX = "w-full rounded-lg border border-edge bg-field px-3.5 aria-invalid:border-alert";
+const BOX =
+  "w-full rounded-xl border border-edge bg-field/80 px-3.5 transition-colors hover:border-muted aria-invalid:border-alert";
 
 type Tied = { id: string; "aria-invalid"?: true; "aria-describedby"?: string };
 type Wording = { label: string; hint?: ReactNode; error?: string };
@@ -113,6 +116,47 @@ export function Checkbox({ label, hint, ...props }: ComponentProps<"input"> & Wo
   );
 }
 
+type Choice = { title: string; text: string; art: ReactNode };
+
+/** A few options side by side, each with a small picture of what it does. */
+export function Choices({
+  label,
+  name,
+  defaultValue,
+  options,
+}: {
+  label: string;
+  name: string;
+  defaultValue?: string;
+  options: Record<string, Choice>;
+}) {
+  return (
+    <fieldset className="mb-7">
+      <legend className="mb-2 text-sm font-medium">{label}</legend>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {Object.entries(options).map(([value, { title, text, art }]) => (
+          <label
+            key={value}
+            className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-line bg-black/30 p-4 transition hover:border-edge has-checked:border-sage has-checked:bg-sage/10 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-sage sm:block"
+          >
+            <input type="radio" name={name} value={value} defaultChecked={value === defaultValue} className="sr-only" />
+            <span
+              aria-hidden
+              className="block w-24 shrink-0 text-edge transition-colors group-has-checked:text-sage sm:mb-3 sm:w-full"
+            >
+              {art}
+            </span>
+            <span>
+              <span className="block font-medium">{title}</span>
+              <span className="block text-sm text-muted">{text}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** Asks once more, in place, before something is deleted. */
 export function DeleteButton({
   what,
@@ -134,7 +178,7 @@ export function DeleteButton({
     );
   }
   return (
-    <div role="group" aria-label={`Delete ${what}?`} className="w-full rounded-lg bg-field p-5">
+    <div role="group" aria-label={`Delete ${what}?`} className="w-full rounded-2xl border border-line bg-black/40 p-5">
       <p className="mb-4">
         Delete {what}? {consequence}
       </p>

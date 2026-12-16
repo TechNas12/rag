@@ -17,14 +17,14 @@ export default function ProvidersPage() {
   return (
     <>
       <title>AI providers | Sourcebook</title>
-      <h1 className="mb-3 text-3xl">AI providers</h1>
-      <p className="mb-8 max-w-[60ch] text-muted">
+      <h1 className="mb-4 text-4xl sm:text-5xl">AI providers</h1>
+      <p className="mb-10 max-w-[60ch] text-lg text-soft">
         Answers come from a provider you choose, paid through your own account there. Keys are encrypted on
         this server, and after saving only the last 4 characters are ever shown.
       </p>
       <FormError>{problem}</FormError>
       {connections && connections.length > 0 && (
-        <ul className="mb-8 border-t border-line">
+        <ul className="mb-8 space-y-5">
           {connections.map((connection) => (
             <ProviderCard
               key={connection.id}
@@ -68,8 +68,8 @@ function AddForm({ onAdded, onCancel }: { onAdded: (made: Connection) => void; o
 
   const errorFor = (field: string) => (failure?.field === field ? failure.message : undefined);
   return (
-    <form method="post" onSubmit={add} className="max-w-[480px]">
-      <h2 className="mb-5 text-xl">Add a provider</h2>
+    <form method="post" onSubmit={add} className="panel max-w-[620px] p-6 sm:p-10">
+      <h2 className="mb-6 text-2xl">Add a provider</h2>
       <FormError>{!failure?.field && failure?.message}</FormError>
       <Select
         label="Provider"

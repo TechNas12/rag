@@ -10,11 +10,11 @@ import { useSubmit } from "@/lib/useSubmit";
 export default function PeoplePage() {
   const me = useUser();
   return (
-    <>
+    <div className="panel mx-auto max-w-[728px] p-6 sm:p-10">
       <title>People | Sourcebook</title>
       <h1 className="mb-10 text-3xl">People</h1>
       {me.is_admin ? <People me={me} /> : <p>Only the admin can manage people.</p>}
-    </>
+    </div>
   );
 }
 
