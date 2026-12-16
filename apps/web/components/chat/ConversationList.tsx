@@ -9,7 +9,7 @@ type Props = { conversations: Conversation[]; current?: string; onDeleted: (id: 
 
 export function ConversationList({ conversations, current, onDeleted }: Props) {
   return (
-    <ul className="-mx-3">
+    <ul className="-mx-3 space-y-1">
       {conversations.map((one) => (
         <Row key={one.id} one={one} isCurrent={one.id === current} onDeleted={() => onDeleted(one.id)} />
       ))}
@@ -22,12 +22,14 @@ type RowProps = { one: Conversation; isCurrent: boolean; onDeleted: () => void }
 function Row({ one, isCurrent, onDeleted }: RowProps) {
   const { sending, failure, submit } = useSubmit();
   return (
-    <li className="flex flex-wrap items-center gap-x-1 gap-y-2">
+    <li
+      className={`flex flex-wrap items-center rounded-xl pr-1 transition-colors has-[[role=group]]:pb-1 has-[[role=group]]:pl-1 ${isCurrent ? "bg-sage/20" : "hover:bg-white/5"}`}
+    >
       <Link
         aria-current={isCurrent ? "page" : undefined}
         title={one.title}
         href={`/spaces/${one.space_id}/chat/${one.id}`}
-        className="min-w-0 grow basis-0 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 aria-[current=page]:bg-sage/20"
+        className="min-w-0 grow basis-0 rounded-xl py-2.5 pr-1 pl-3"
       >
         <span className="block truncate">{one.title}</span>
         <span className="block text-sm text-muted">
@@ -35,7 +37,7 @@ function Row({ one, isCurrent, onDeleted }: RowProps) {
         </span>
       </Link>
       <DeleteButton
-        icon
+        icon="circle"
         what={`“${one.title}”`}
         consequence="It disappears from the app, but its contents stay in the database."
         confirm="Delete"

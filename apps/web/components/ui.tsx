@@ -196,9 +196,9 @@ export function Choices({
 export const iconLook =
   "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted transition hover:bg-white/10 hover:text-ink disabled:opacity-60";
 
-function TrashIcon() {
+function TrashIcon({ className = "size-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 20 20" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3.5 5.5h13M8 5.5V3.5h4v2M5 5.5l.8 11h8.4l.8-11M8.3 8.8l.3 4.8M11.7 8.8l-.3 4.8" />
     </svg>
   );
@@ -216,7 +216,7 @@ export function DeleteButton({
   what: string;
   consequence: string;
   confirm?: string;
-  icon?: boolean; // shows a bin instead of the word
+  icon?: boolean | "circle"; // shows a bin instead of the word
   disabled?: boolean;
   onDelete: () => void;
 }) {
@@ -229,9 +229,20 @@ export function DeleteButton({
         aria-label={`Delete ${what}`}
         disabled={disabled}
         onClick={() => setAsking(true)}
-        className={`${iconLook} hover:text-alert`}
+        className={
+          icon === "circle"
+            ? "group grid size-11 shrink-0 place-items-center rounded-full text-muted hover:text-alert"
+            : `${iconLook} hover:text-alert`
+        }
       >
-        <TrashIcon />
+        {icon === "circle" ? (
+          // The circle is small, but the area to press stays large.
+          <span className="grid size-8 place-items-center rounded-full bg-white/10 transition-colors group-hover:bg-white/20">
+            <TrashIcon className="size-4" />
+          </span>
+        ) : (
+          <TrashIcon />
+        )}
       </button>
     );
   }
