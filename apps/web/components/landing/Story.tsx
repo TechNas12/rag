@@ -6,6 +6,16 @@ import { clamp, END, SENTENCES, step } from "@/lib/model/timeline";
 
 const FLOORS = ["Your documents", "Embedding", "LLM and reasoning", "Your answer"];
 
+/** Without one the browser draws 3D on the processor, far too slowly to scroll through. */
+function hasGraphicsCard() {
+  const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+  if (!gl) return false;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const driver = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return !/swiftshader|llvmpipe|softpipe|basic render/i.test(driver);
+}
+
 /** A headline with a gap in the middle that the model fills. */
 function Split({ left, right, children }: { left: string; right: string; children: ReactNode }) {
   return (
@@ -22,7 +32,7 @@ function Split({ left, right, children }: { left: string; right: string; childre
 /**
  * The landing page's story: one 3D scene that scrolling plays forwards and backwards. Its sentences
  * stand inside the scene. The same words are here as text for screen readers, and for browsers that
- * can't show 3D, where they appear as an ordinary page.
+ * can't show 3D quickly, where they appear as an ordinary page.
  */
 export function Story({ opening, closing }: { opening: ReactNode; closing: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -52,7 +62,7 @@ export function Story({ opening, closing }: { opening: ReactNode; closing: React
     }
 
     async function begin() {
-      if (!document.createElement("canvas").getContext("webgl2")) throw new Error("no WebGL 2");
+      if (!hasGraphicsCard()) throw new Error("no fast WebGL 2");
       // Loaded after the page, because it is far larger than the rest of it.
       const { createModel } = await import("@/lib/model/scene");
       const made = await createModel(surface, { calm, onMoment });

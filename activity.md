@@ -48,3 +48,5 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 13:33:07 IST: rebuilt the landing page as one scroll-driven 3D story with the sentences standing in the scene; checked seven screen sizes, reduced motion, no 3D, keyboard and speed (60 frames a second)
 - 2026-12-16 13:44:16 IST: found that the scroll story had replaced the scattered, textured version made in another session on this branch; joined both into one page (scattered documents, black background with grain, stone and paper, then the story) and checked it on seven screen sizes
 - 2026-12-16 13:45:17 IST: built the production images and ran the full browser journey on them: passed; committed the landing page on the landing-page branch, not pushed
+- 2026-12-16 14:04:40 IST: pushed the landing-page branch to GitHub, as Sanket asked
+- 2026-12-16 14:14:15 IST: Sanket merged landing-page on GitHub; it went into phase-0-1-foundation (the default branch), not main. GitHub's browser test had failed; made the landing page show its text version when there is no graphics card, which cuts that test's time without one
