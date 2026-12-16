@@ -71,3 +71,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 19:04:23 IST: at Sanket's request, the space summary now shows two lines with a Show more button; 50 web tests and 3 browser journeys pass
 - 2026-12-16 19:09:59 IST: at Sanket's request, the open conversation's highlight now fills its whole row, with the bin in a small circle inside it; 50 web tests and 3 browser journeys pass
 - 2026-12-16 19:21:40 IST: at Sanket's request, redesigned the space settings: one topic at a time beside a list showing what each is set to, and a plain Save button next to the title instead of the floating bar; 52 web tests and 3 browser journeys pass
+- 2026-12-16 19:30:21 IST: Sanket asked for hosting on the server without containers, with checks on every pull request and automatic deployment; read the current checks and looked at the server read-only, changing nothing
