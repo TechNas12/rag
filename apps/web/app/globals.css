@@ -6,6 +6,7 @@
   --color-ground: #1c1c1c;
   --color-field: #262626;
   --color-ink: #f1f1ef;
+  --color-soft: #d8d9d4;
   --color-muted: #b3b5ae;
   --color-line: #383a37;
   --color-edge: #7a7f77;
@@ -34,10 +35,130 @@
     outline: 2px solid var(--color-sage);
     outline-offset: 2px;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     * {
       transition: none !important;
     }
+  }
+}
+
+/* The opening headline, with the scattered documents circling it. --apart slides it open. */
+.amid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1.5rem;
+  text-align: center;
+  opacity: calc(1 - var(--apart, 0) * 1.4);
+  background: radial-gradient(min(42rem, 80vw) 22rem, rgb(0 0 0 / 0.72) 30%, transparent);
+  & h1 {
+    font-size: min(8.5rem, max(8.4vw, min(13.6vw, 3.25rem)));
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  & span {
+    display: block;
+  }
+}
+.amid-left {
+  translate: calc(var(--apart, 0) * -24vw) 0;
+}
+.amid-right {
+  translate: calc(var(--apart, 0) * 24vw) 0;
+}
+.amid-more {
+  max-width: 26rem;
+  margin-top: 1.75rem;
+  text-wrap: pretty;
+  & > * {
+    pointer-events: auto;
+  }
+}
+
+/* A headline the 3D tower stands in the middle of. --apart (0 to 1) slides its halves away, and
+   --letters is how wide the longer half is, in letter heights. */
+.split {
+  --tower: 46svh;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr var(--tower) 1fr;
+  align-items: center;
+  padding-inline: 2.5rem;
+  opacity: calc(1 - var(--apart, 0) * 1.4);
+}
+.split-left,
+.split-right {
+  font-size: clamp(2.5rem, calc((50vw - var(--tower) / 2 - 2.5rem) / var(--letters, 5.9)), 8.5rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.split-left {
+  justify-self: end;
+  translate: calc(var(--apart, 0) * -28vw) 0;
+}
+.split-right {
+  grid-column: 3;
+  translate: calc(var(--apart, 0) * 28vw) 0;
+}
+.split-more {
+  position: absolute;
+  z-index: 10;
+  top: calc(50% + 5.5rem);
+  left: calc(50% + var(--tower) / 2);
+  max-width: 21rem;
+  text-wrap: pretty;
+}
+@media (width < 1024px) {
+  .split {
+    display: block;
+    padding-inline: 1.5rem;
+  }
+  .split-left,
+  .split-right {
+    position: absolute;
+    left: 1.5rem;
+    font-size: clamp(2.5rem, 13vw, 6rem);
+  }
+  .split-left {
+    top: 4.5rem;
+  }
+  .split-right {
+    bottom: 12.75rem;
+  }
+  .split-more {
+    top: auto;
+    right: 1.5rem;
+    bottom: 1.75rem;
+    left: 1.5rem;
+    max-width: 30rem;
+  }
+}
+
+html:has(.night) {
+  background: #000;
+}
+
+/* Black, with two soft pools of light and film grain so it doesn't look flat. */
+@utility night {
+  background:
+    radial-gradient(60% 70% at 74% 42%, rgb(118 150 120 / 0.26), transparent 70%),
+    radial-gradient(55% 60% at 8% 100%, rgb(70 104 122 / 0.2), transparent 70%),
+    #000;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.2;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 

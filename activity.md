@@ -40,3 +40,11 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 09:59:50 IST: Sanket chose to run the app on their PC and postpone hosting; confirmed it runs locally and noted it in PLAN.md
 - 2026-12-16 12:46:57 IST: the app had stopped with the previous session; started it again on this PC
 - 2026-12-16 12:51:48 IST: Sanket asked for shorter passwords: the minimum is now 8 characters instead of 10, with no rules about which ones; 93 API and 21 web tests pass
+- 2026-12-16 12:56:36 IST: Sanket asked for a landing page at / with a 3D model of how the system works, and spaces behind sign-in; started
+- 2026-12-16 13:05:54 IST: built the landing page at / with a four-floor 3D model, moved the signed-in home to /spaces; looked at it at six screen sizes, with reduced motion and without 3D support
+- 2026-12-16 13:10:44 IST: moved the uncommitted landing page work to a new branch, landing-page, as Sanket asked; started a redesign where scattered documents gather on scroll
+- 2026-12-16 13:18:19 IST: redesigned the landing page: black background with gradient and grain, scattered documents that gather on scroll, a new chunking floor, stone and paper textures, and a model that keeps spinning
+- 2026-12-16 13:23:55 IST: Sanket liked the 3D model but not the words laid beside it; started rebuilding the landing page as one scroll-driven story with the words inside the scene
+- 2026-12-16 13:33:07 IST: rebuilt the landing page as one scroll-driven 3D story with the sentences standing in the scene; checked seven screen sizes, reduced motion, no 3D, keyboard and speed (60 frames a second)
+- 2026-12-16 13:44:16 IST: found that the scroll story had replaced the scattered, textured version made in another session on this branch; joined both into one page (scattered documents, black background with grain, stone and paper, then the story) and checked it on seven screen sizes
+- 2026-12-16 13:45:17 IST: built the production images and ran the full browser journey on them: passed; committed the landing page on the landing-page branch, not pushed

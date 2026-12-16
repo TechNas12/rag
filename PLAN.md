@@ -20,6 +20,8 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | Laya | Skipped for now |
 | Style | Charcoal: dark grey, soft green, one reading column, sources that unfold under the answer ([prototype](docs/prototypes/style-options.html)) |
 | Name | "Sourcebook" is a placeholder |
+| Addresses | `/` is a public landing page, `/spaces` is the signed-in home. Signing in leads to `/spaces` |
+| 3D model | The landing page is one scroll-driven 3D story, drawn with three.js: scattered documents gather, are cut into passages, become points, go to the AI and end as an answer, with the sentences standing inside the scene. Its timing is in `apps/web/lib/model/timeline.ts`. On branch `landing-page`, to be merged to `main` later |
 | Passwords | At least 8 characters (128 at most), with no rules about which ones |
 
 ## Phases

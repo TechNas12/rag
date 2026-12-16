@@ -8,6 +8,7 @@ each space searches, and can open any answer to see how it was found.
 
 ## What works now
 
+- A landing page that plays as one 3D story while you scroll, from your files to a checked answer.
 - Accounts with a username and email. The first account is the admin, and everyone after it needs an invite link.
 - Sign in with either name, with a limit on repeated wrong passwords.
 - One-time password reset links, made by the admin. There is no mail server to run.

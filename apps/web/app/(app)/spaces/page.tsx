@@ -1,4 +1,4 @@
-export default function HomePage() {
+export default function SpacesPage() {
   return (
     <>
       <title>Spaces | Sourcebook</title>

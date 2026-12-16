@@ -45,7 +45,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SessionContext value={user}>
       <header className="flex min-h-16 items-center justify-between gap-6 px-6 sm:px-7">
-        <Link href="/" className="inline-flex min-h-11 items-center text-lg font-medium tracking-tight">
+        <Link href="/spaces" className="inline-flex min-h-11 items-center text-lg font-medium tracking-tight">
           Sourcebook
         </Link>
         <nav aria-label="Main" className="flex min-w-0 gap-6">
