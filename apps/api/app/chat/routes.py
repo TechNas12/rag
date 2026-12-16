@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import StreamingResponse
+from sqlalchemy import func
 
 from app.auth.deps import CurrentUser
 from app.chat import service
@@ -82,10 +83,11 @@ async def ask(
 async def delete_conversation(
     conversation_id: uuid.UUID, user: CurrentUser, db: Db, runs: RunsDep
 ) -> None:
+    """Hides it. Its contents stay in the database until the space is deleted."""
     conversation = await service.get_conversation(db, user.id, conversation_id)
     for message in await service.messages_of(db, conversation.id):
         await runs.stop(message.id)
-    await db.delete(conversation)
+    conversation.deleted_at = func.now()
     await db.commit()
 
 

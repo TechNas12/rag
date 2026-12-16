@@ -25,7 +25,11 @@ async def get_conversation(
     query = (
         select(Conversation)
         .join(Space, Space.id == Conversation.space_id)
-        .where(Conversation.id == conversation_id, Space.user_id == user_id)
+        .where(
+            Conversation.id == conversation_id,
+            Conversation.deleted_at.is_(None),
+            Space.user_id == user_id,
+        )
     )
     if lock:
         query = query.with_for_update(of=Conversation)
@@ -40,7 +44,11 @@ async def get_message(db: AsyncSession, user_id: uuid.UUID, message_id: uuid.UUI
         select(Message)
         .join(Conversation, Conversation.id == Message.conversation_id)
         .join(Space, Space.id == Conversation.space_id)
-        .where(Message.id == message_id, Space.user_id == user_id)
+        .where(
+            Message.id == message_id,
+            Conversation.deleted_at.is_(None),
+            Space.user_id == user_id,
+        )
     )
     if message is None:
         raise AppError("not_found", "This message doesn't exist.", 404)
@@ -51,7 +59,9 @@ async def all_conversations(
     db: AsyncSession, user_id: uuid.UUID, space_id: uuid.UUID
 ) -> list[Conversation]:
     await get_space(db, user_id, space_id)
-    query = select(Conversation).where(Conversation.space_id == space_id)
+    query = select(Conversation).where(
+        Conversation.space_id == space_id, Conversation.deleted_at.is_(None)
+    )
     return list(await db.scalars(query.order_by(Conversation.created_at.desc()).limit(200)))
 
 

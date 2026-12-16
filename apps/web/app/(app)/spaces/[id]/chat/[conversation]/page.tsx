@@ -5,8 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { Answer } from "@/components/chat/Answer";
 import { AskBox } from "@/components/chat/AskBox";
+import { DeleteConversation } from "@/components/chat/ConversationList";
 import { PassagePanel, type Shown } from "@/components/chat/PassagePanel";
-import { DeleteButton, FormError } from "@/components/ui";
+import { FormError } from "@/components/ui";
 import {
   api,
   post,
@@ -52,9 +53,8 @@ export default function ChatPage() {
         <Link href={`/spaces/${id}`} className="text-link inline-flex min-h-11 items-center break-words">
           Back to {space.data?.name ?? "the space"}
         </Link>
-        <DeleteButton
-          what="this conversation"
-          consequence="This can’t be undone."
+        <DeleteConversation
+          title={conversation.title}
           disabled={sending}
           onDelete={() =>
             submit(async () => {

@@ -208,12 +208,14 @@ function TrashIcon() {
 export function DeleteButton({
   what,
   consequence,
+  confirm = "Delete for good",
   icon,
   disabled,
   onDelete,
 }: {
   what: string;
   consequence: string;
+  confirm?: string;
   icon?: boolean; // shows a bin instead of the word
   disabled?: boolean;
   onDelete: () => void;
@@ -250,7 +252,7 @@ export function DeleteButton({
           Keep
         </Button>
         <Button quiet disabled={disabled} onClick={onDelete}>
-          Delete for good
+          {confirm}
         </Button>
       </div>
     </div>

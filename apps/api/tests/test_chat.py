@@ -224,14 +224,29 @@ async def test_an_answer_cut_off_by_a_restart_says_so(admin, ready, ask, db):
     assert answer["status"] == "failed" and "restarted" in answer["problem"]
 
 
-async def test_conversations_are_listed_and_deleted(admin, space, ready, ask):
+async def test_conversations_are_listed_and_deleted(admin, space, ready, ask, db):
     one, two = await ask("First?"), await ask("x " * 100)
     path = f"/api/spaces/{space['id']}/conversations"
     listed = (await admin.get(path)).json()
     assert [entry["id"] for entry in listed] == [two["id"], one["id"]]
     assert len(listed[0]["title"]) <= 80 and listed[0]["title"].endswith("…")
     assert (await admin.delete(f"/api/conversations/{one['id']}")).status_code == 204
-    assert len((await admin.get(path)).json()) == 1
+    assert [entry["id"] for entry in (await admin.get(path)).json()] == [two["id"]]
+    gone = f"/api/conversations/{one['id']}"
+    answer = f"/api/messages/{one['messages'][1]['id']}"
+    for method, address in [
+        ("GET", gone),
+        ("DELETE", gone),
+        ("POST", f"{gone}/messages"),
+        ("GET", f"{answer}/events"),
+        ("POST", f"{answer}/stop"),
+    ]:
+        reply = await admin.request(method, address, json={"text": "Still there?"})
+        assert reply.status_code == 404, address
+    # It is only hidden: everything that was said is still in the database.
+    query = text("select text from messages where conversation_id = :id order by messages.order")
+    said = (await db.execute(query, {"id": one["id"]})).scalars().all()
+    assert said == ["First?", "Two months [1]."]
 
 
 async def test_no_database_connection_is_held_while_answering(ready, ask, app, provider):

@@ -145,5 +145,16 @@ test("from a file to a cited answer", async ({ browser }) => {
     await expect(page.getByText("This document has been deleted.")).toBeVisible();
   });
 
+  await test.step("a deleted conversation is no longer shown", async () => {
+    const address = page.url();
+    await page.getByRole("link", { name: "Back to Home papers" }).click();
+    await button(/^Delete “How much written notice/).click();
+    await fitsTheScreen(page, "phone-delete-conversation");
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByText("None yet. Ask your first question above.")).toBeVisible();
+    await page.goto(address);
+    await expect(page.getByText("This conversation doesn't exist.")).toBeVisible();
+  });
+
   expect(problems, "errors in the browser console").toEqual([]);
 });

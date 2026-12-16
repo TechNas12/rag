@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AskBox } from "@/components/chat/AskBox";
+import { ConversationList } from "@/components/chat/ConversationList";
 import { DocumentList } from "@/components/documents/DocumentList";
 import { EmbeddingFix } from "@/components/documents/EmbeddingFix";
 import { Uploader } from "@/components/documents/Uploader";
@@ -113,21 +114,10 @@ export default function SpacePage() {
               {ready > 0 ? "None yet. Ask your first question above." : "Add a document, then ask about it."}
             </p>
           )}
-          <ul className="-mx-3">
-            {conversations.data?.map((one) => (
-              <li key={one.id}>
-                <Link
-                  href={`/spaces/${id}/chat/${one.id}`}
-                  className="block rounded-xl px-3 py-3 transition-colors hover:bg-white/5"
-                >
-                  <span className="block break-words">{one.title}</span>
-                  <span className="block text-sm text-muted">
-                    {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(one.created_at))}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ConversationList
+            conversations={conversations.data ?? []}
+            onDeleted={(gone) => conversations.setData((all) => all && all.filter((one) => one.id !== gone))}
+          />
         </section>
       </div>
 

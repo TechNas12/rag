@@ -18,6 +18,8 @@ class Conversation(Base):
     )
     title: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Deleting only hides it: the messages stay in the database, and no address shows them.
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Message(Base):

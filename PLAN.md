@@ -27,6 +27,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | Provider addresses | Anyone can use `https` on the public internet. Only the admin can use `http` or the home network |
 | Default models | Each provider starts with low-cost defaults, kept in `apps/web/lib/providers.ts`; other names are typed, with a prompt to copy for finding them. Names go out of date, so check them now and then |
 | Master key | Locks provider keys. 64 hex characters in `MASTER_KEY`, kept outside the database and the repo |
+| Deleted conversations | Hidden in the app, but kept in the database with their messages. Deleting the whole space does remove them |
 | Passwords | At least 8 characters (128 at most), with no rules about which ones |
 
 ## Phases
