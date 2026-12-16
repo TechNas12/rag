@@ -49,14 +49,26 @@ test("accounts, from an empty server to a second person", async ({ browser }) =>
   const guest = watch(await phone.newPage());
   const home = (page: Page) => page.getByRole("heading", { name: "No spaces yet" });
 
+  await test.step("anyone can read the landing page", async () => {
+    for (const [page, size] of [[admin, "desktop"], [guest, "phone"]] as const) {
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      for (const step of ["Your documents", "Embedding", "LLM and reasoning", "Your answer"]) {
+        await expect(page.getByRole("heading", { level: 2, name: step })).toBeAttached();
+      }
+      await fitsTheScreen(page, `${size}-landing`);
+    }
+  });
+
   await test.step("the first person creates the admin account", async () => {
-    await admin.goto("/");
+    await admin.getByRole("link", { name: "Open your spaces" }).first().click();
     await expect(admin).toHaveURL(/\/signup$/);
     await expect(admin.getByText("This is the first account")).toBeVisible();
     await fitsTheScreen(admin, "desktop-signup");
     await signUp(admin, { ...ADMIN, username: "a!" });
     await expect(admin.getByLabel("Username")).toHaveAccessibleDescription(/3 to 32 letters/);
     await signUp(admin, ADMIN);
+    await expect(admin).toHaveURL(/\/spaces$/);
     await expect(home(admin)).toBeVisible();
     await fitsTheScreen(admin, "desktop-home");
   });
@@ -69,6 +81,15 @@ test("accounts, from an empty server to a second person", async ({ browser }) =>
     await expect(admin.getByText("That username or password isn't right.")).toBeVisible();
     await fitsTheScreen(admin, "desktop-login-error");
     await signIn(admin, ADMIN.email, ADMIN.password);
+    await expect(home(admin)).toBeVisible();
+  });
+
+  await test.step("spaces need a sign-in, then open for that person", async () => {
+    await guest.goto("/spaces");
+    await expect(guest).toHaveURL(/\/(login\?next=%2Fspaces|login)$/);
+    await admin.goto("/");
+    await expect(admin.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+    await admin.getByRole("link", { name: "Open your spaces" }).first().click();
     await expect(home(admin)).toBeVisible();
   });
 

@@ -1,7 +1,7 @@
 name: rag-dev
 services:
   db:
-    image: pgvector/pgvector:1.0.0-pg18-trixie
+    image: pgvector/pgvector:1.0.0-pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
     environment:
       POSTGRES_USER: rag
       POSTGRES_PASSWORD: rag-local-dev
@@ -20,6 +20,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://rag:rag-local-dev@db:5432/rag
       PUBLIC_ORIGIN: http://localhost:3010
+      API_DOCS: "true"
     ports:
       - "127.0.0.1:8010:8010"
     volumes:

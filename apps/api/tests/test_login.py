@@ -94,11 +94,37 @@ async def test_day_old_attempts_are_deleted(client, account, age_attempts, db):
     await login(client, "nobody", WRONG)
     await age_attempts(minutes=1441)
     await login(client, "someone", WRONG)
-    names = (await db.execute(text("select identifier from login_attempts"))).scalars().all()
-    assert names == ["someone"]
+    assert (await db.execute(text("select count(*) from login_attempts"))).scalar_one() == 1
 
 
 async def test_username_and_email_share_one_limit(client, account):
     for identifier in ["sanket", "me@example.com"] * 2 + ["sanket"]:
         assert (await login(client, identifier, WRONG)).status_code == 401
     assert (await login(client, "me@example.com", WRONG)).status_code == 429
+
+
+async def test_a_name_without_an_account_is_not_stored_as_typed(client, account, db):
+    await login(client, "my secret password", WRONG)
+    stored = (await db.execute(text("select identifier from login_attempts"))).scalar_one()
+    assert "secret" not in stored
+
+
+async def test_a_name_without_an_account_is_limited_like_a_real_one(client, account):
+    for _ in range(5):
+        assert (await login(client, "nobody", WRONG)).status_code == 401
+    assert (await login(client, "nobody", WRONG)).status_code == 429
+
+
+@pytest.mark.parametrize("identifier", ["san\x00ket", "san\nket", "san\x7fket"])
+async def test_control_characters_in_the_name_are_refused(client, account, identifier):
+    r = await login(client, identifier, WRONG)
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "invalid_input"
+
+
+async def test_broken_text_is_refused(client, account):
+    body = b'{"identifier": "san\\ud800ket", "password": "\\ud800"}'
+    r = await client.post(
+        "/api/auth/login", content=body, headers={"Content-Type": "application/json"}
+    )
+    assert r.status_code == 422

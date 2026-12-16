@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Field, FormError, NewPasswordField } from "@/components/ui";
 import { api, post, type SignupStatus } from "@/lib/api";
+import { HOME } from "@/lib/returnTo";
 import { useSubmit } from "@/lib/useSubmit";
 
 type Mode = "loading" | "first" | "invited" | "closed" | "failed";
@@ -42,7 +43,7 @@ export default function SignupPage() {
         password: form.get("password"),
         invite_token: new URLSearchParams(location.hash.slice(1)).get("invite"),
       });
-      router.replace("/");
+      router.replace(HOME);
     });
   }
 

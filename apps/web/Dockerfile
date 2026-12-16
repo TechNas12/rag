@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
-FROM node:24-trixie-slim AS build
+FROM node:24-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7 AS base
+
+FROM base AS build
 ENV NEXT_TELEMETRY_DISABLED=1 CI=true
 WORKDIR /srv
 RUN npm install --global pnpm@12.28.0
@@ -8,7 +10,7 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
-FROM node:24-trixie-slim AS prod
+FROM base AS prod
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3010
 WORKDIR /srv
 COPY --from=build /srv/.next/standalone ./

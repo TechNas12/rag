@@ -3,7 +3,7 @@
 name: rag-test
 services:
   db:
-    image: pgvector/pgvector:1.0.0-pg18-trixie
+    image: pgvector/pgvector:1.0.0-pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
     environment:
       POSTGRES_USER: rag
       POSTGRES_PASSWORD: rag-local-dev
@@ -42,7 +42,7 @@ services:
     mem_limit: 256m
     memswap_limit: 256m
   proxy:
-    image: caddy:2.10-alpine
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
     command:
       - sh
       - -c

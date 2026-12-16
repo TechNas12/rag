@@ -18,9 +18,15 @@ def check_username(value: str) -> str:
     return value
 
 
+def check_printable(value: str) -> str:
+    if not value.isprintable():
+        raise ValueError("This contains a character that can't be used. Type it again.")
+    return value
+
+
 Username = Annotated[str, BeforeValidator(normalise), AfterValidator(check_username)]
 Email = Annotated[EmailStr, BeforeValidator(normalise)]
-NewPassword = Annotated[str, Field(min_length=10, max_length=128)]
+NewPassword = Annotated[str, Field(min_length=8, max_length=128)]
 
 
 class SignupIn(BaseModel):
@@ -41,7 +47,9 @@ class ChangePasswordIn(BaseModel):
 
 
 class LoginIn(BaseModel):
-    identifier: Annotated[str, BeforeValidator(normalise), Field(max_length=320)]
+    identifier: Annotated[
+        str, BeforeValidator(normalise), Field(max_length=320), AfterValidator(check_printable)
+    ]
     password: Annotated[str, Field(max_length=1024)]
 
 

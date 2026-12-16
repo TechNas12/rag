@@ -42,7 +42,7 @@ async def test_simultaneous_first_signups_create_one_admin(client, new_client, c
 @pytest.mark.parametrize(
     "change",
     [
-        {"password": "short"},
+        {"password": "x" * 7},
         {"password": "x" * 129},
         {"username": "ab"},
         {"username": "a@b.com"},
@@ -55,6 +55,15 @@ async def test_invalid_details_are_refused(client, count_users, change):
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "invalid_input"
     assert await count_users() == 0
+
+
+@pytest.mark.parametrize("password", ["aaaaaaaa", "12345678", "        ", "पासवर्ड१"])
+async def test_any_eight_characters_make_a_password(client, password):
+    r = await client.post("/api/auth/signup", json={**VALID, "password": password})
+    assert r.status_code == 201
+    await client.post("/api/auth/logout")
+    body = {"identifier": VALID["username"], "password": password}
+    assert (await client.post("/api/auth/login", json=body)).status_code == 200
 
 
 async def test_validation_error_does_not_repeat_the_password(client):

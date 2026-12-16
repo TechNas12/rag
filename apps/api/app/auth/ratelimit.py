@@ -1,4 +1,7 @@
+import hashlib
 import math
+import secrets
+import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi import Request
@@ -12,6 +15,19 @@ WINDOW = timedelta(minutes=15)
 KEEP = timedelta(days=1)
 PER_IDENTIFIER = 5
 PER_ADDRESS = 20
+# New at every start, so a stored name can't be worked out later by trying guesses.
+NAME_KEY = secrets.token_bytes(32)
+
+
+def unknown_name_key(name: str) -> str:
+    """People sometimes type a password in the name box, so we never store what they typed."""
+    digest = hashlib.blake2b(name.encode(), key=NAME_KEY, digest_size=16)
+    return f"unknown:{digest.hexdigest()}"
+
+
+def password_change_key(user_id: uuid.UUID) -> str:
+    """Separate from signing in, so wrong guesses here can't lock the owner out."""
+    return f"password:{user_id}"
 
 
 def client_address(request: Request) -> str:
@@ -50,7 +66,7 @@ async def begin_attempt(db: AsyncSession, identifier: str, address: str) -> None
     seconds = max(1, math.ceil(wait.total_seconds()))
     raise AppError(
         "too_many_attempts",
-        f"Too many sign-in attempts. Try again in {math.ceil(seconds / 60)} min.",
+        f"Too many attempts. Try again in {math.ceil(seconds / 60)} min.",
         429,
         {"Retry-After": str(seconds)},
     )
