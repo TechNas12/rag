@@ -24,7 +24,7 @@ def url_string(url) -> str:
 
 
 def settings_for(url) -> Settings:
-    return Settings(database_url=url_string(url), public_origin=ORIGIN)
+    return Settings(database_url=url_string(url), public_origin=ORIGIN, master_key="5a" * 32)
 
 
 def make_client(app) -> httpx.AsyncClient:

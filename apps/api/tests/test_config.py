@@ -6,8 +6,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config import Settings
 
 
-def settings(origin: str) -> Settings:
-    return Settings(database_url="postgresql+psycopg://x/y", public_origin=origin)
+def settings(origin: str = "https://nas.example", master_key: str = "5a" * 32) -> Settings:
+    return Settings(
+        database_url="postgresql+psycopg://x/y", public_origin=origin, master_key=master_key
+    )
 
 
 @pytest.mark.parametrize(
@@ -26,6 +28,17 @@ def test_public_origin_is_tidied(given, expected):
 def test_public_origin_must_be_an_origin(origin):
     with pytest.raises(ValidationError, match="PUBLIC_ORIGIN"):
         settings(origin)
+
+
+@pytest.mark.parametrize("key", ["", "short", "zz" * 32, "5a" * 16])
+def test_the_master_key_must_be_whole_and_is_never_repeated(key):
+    with pytest.raises(ValidationError, match="MASTER_KEY") as caught:
+        settings(master_key=key)
+    assert not key or key not in str(caught.value)
+
+
+def test_the_master_key_is_hidden_when_settings_are_printed():
+    assert "5a5a" not in repr(settings())
 
 
 async def test_database_errors_hide_their_values(db):

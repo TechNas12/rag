@@ -5,8 +5,10 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
   "alembic>=1.20,<2",
   "argon2-cffi>=25.1,<26",
+  "cryptography>=51,<52",
   "email-validator>=2.4,<3",
   "fastapi>=0.160,<1",
+  "httpx>=0.28,<1",
   "psycopg[binary]>=3.3,<4",
   "pydantic-settings>=2.16,<3",
   "sqlalchemy[asyncio]>=2.1,<2.2",
@@ -14,7 +16,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["httpx>=0.28,<1", "pytest>=9,<10", "pytest-asyncio>=1,<2", "ruff>=0.17,<0.18"]
+dev = ["pytest>=9,<10", "pytest-asyncio>=1,<2", "ruff>=0.17,<0.18"]
 
 [tool.uv]
 package = false

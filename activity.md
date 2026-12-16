@@ -50,3 +50,5 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 13:45:17 IST: built the production images and ran the full browser journey on them: passed; committed the landing page on the landing-page branch, not pushed
 - 2026-12-16 14:04:40 IST: pushed the landing-page branch to GitHub, as Sanket asked
 - 2026-12-16 14:14:15 IST: Sanket merged landing-page on GitHub; it went into phase-0-1-foundation (the default branch), not main. GitHub's browser test had failed; made the landing page show its text version when there is no graphics card, which cuts that test's time without one
+- 2026-12-16 14:17:26 IST: pushed the graphics card fix to landing-page, as Sanket asked; not merged anywhere
+- 2026-12-16 14:25:47 IST: Sanket asked to go on to the next features; the branches on GitHub show the landing page merged into phase-0-1-foundation but not main; started phase 2 (spaces and provider keys) on a new branch, phase-2-spaces, and wrote its plan

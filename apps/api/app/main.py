@@ -10,6 +10,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from app.auth.admin import router as admin_router
 from app.auth.routes import router as auth_router
 from app.config import Settings
+from app.connections.routes import router as connections_router
+from app.crypto import KeyBox
 from app.db import make_engine
 from app.errors import install_error_handlers
 from app.headers import ProtectiveHeaders
@@ -32,6 +34,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.settings = settings
+    app.state.keys = KeyBox(settings.master_key.get_secret_value())
+    app.state.provider_transport = None  # tests put a fake provider here
     app.state.engine = make_engine(settings.database_url)
     app.state.sessions = async_sessionmaker(app.state.engine, expire_on_commit=False)
     install_error_handlers(app)
@@ -39,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(ProtectiveHeaders)  # added last, so it also covers refusals above
     app.include_router(auth_router)
     app.include_router(admin_router)
+    app.include_router(connections_router)
 
     @app.get("/api/health")
     async def health(request: Request) -> JSONResponse:

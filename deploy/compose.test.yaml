@@ -22,6 +22,7 @@ services:
     environment: &env
       DATABASE_URL: postgresql+psycopg://rag:rag-local-dev@db:5432/rag
       PUBLIC_ORIGIN: http://localhost:3011
+      MASTER_KEY: "0000000000000000000000000000000000000000000000000000000000000000" # not for real use
     depends_on:
       db: { condition: service_healthy }
   api:
