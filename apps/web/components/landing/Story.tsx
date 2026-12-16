@@ -45,21 +45,25 @@ export function Story({ opening, closing }: { opening: ReactNode; closing: React
   const [moving, setMoving] = useState(true);
 
   useEffect(() => {
+    // Held here, because React empties the refs a moment before it stops the model, and the model
+    // may still draw once in between.
+    const page = root.current!;
     const surface = canvas.current!;
+    const opening = first.current!;
+    const closing = final.current!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let gone = false;
     let cleanUp = () => {};
 
     /** Moves the page's own words in step with the model. */
     function onMoment(moment: number) {
-      if (gone) return; // the visitor left while the scene was loading
       const leaving = step(moment, 0.25, 0.6);
       const arriving = step(moment, 12.95, 0.6);
-      first.current!.style.setProperty("--apart", String(leaving));
-      final.current!.style.setProperty("--apart", String(1 - arriving));
+      opening.style.setProperty("--apart", String(leaving));
+      closing.style.setProperty("--apart", String(1 - arriving));
       // Words that can't be seen can't be clicked or tabbed to either.
-      first.current!.inert = leaving > 0.5;
-      final.current!.inert = arriving < 0.5;
+      opening.inert = leaving > 0.5;
+      closing.inert = arriving < 0.5;
     }
 
     async function begin() {
@@ -70,7 +74,7 @@ export function Story({ opening, closing }: { opening: ReactNode; closing: React
       if (gone) return made.dispose();
       model.current = made;
       const follow = () => {
-        const box = root.current!.getBoundingClientRect();
+        const box = page.getBoundingClientRect();
         made.setMoment(clamp(-box.top / (box.height - innerHeight)) * END);
       };
       const resized = new ResizeObserver(() => {
