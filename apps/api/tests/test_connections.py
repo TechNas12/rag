@@ -5,57 +5,9 @@ import httpx
 import pytest
 from sqlalchemy import text
 
-KEY = "provider-key-for-tests-abcd"
-MODELS = {
-    "chat_model": "chat-1",
-    "embedding_model": "embed-1",
-    "transcription_model": "hear-1",
-    "vision_model": "see-1",
-}
-BODY = {"name": "Work", "preset": "openai", "api_key": KEY, **MODELS}
+from tests.conftest import CONNECTION, KEY
+
 CUSTOM = {"name": "Mine", "preset": "custom", "base_url": "https://llm.example/v1/"}
-
-
-class FakeProvider:
-    """Answers like a well-behaved provider. Tests change `replies` to make it misbehave."""
-
-    def __init__(self) -> None:
-        self.requests: list[httpx.Request] = []
-        self.replies: dict[str, httpx.Response] = {}
-
-    def __call__(self, request: httpx.Request) -> httpx.Response:
-        self.requests.append(request)
-        path = request.url.path.removeprefix("/v1").removeprefix("/api/v1")
-        if path in self.replies:
-            return self.replies[path]
-        if path == "/models":
-            return httpx.Response(200, json={"data": [{"id": "b"}, {"id": "models/a"}, {"x": 1}]})
-        if path == "/embeddings":
-            size = json.loads(request.content).get("dimensions", 1536)
-            return httpx.Response(200, json={"data": [{"embedding": [0.1] * size}]})
-        if path == "/audio/transcriptions":
-            return httpx.Response(200, json={"text": ""})
-        body = json.loads(request.content)
-        if "tools" in body:
-            call = {"function": {"name": "open_page", "arguments": '{"page": 7}'}}
-            message = {"content": None, "tool_calls": [call]}
-        else:
-            message = {"content": "Red." if "image_url" in str(body) else "ready"}
-        return httpx.Response(200, json={"choices": [{"message": message}]})
-
-
-@pytest.fixture
-def provider(app) -> FakeProvider:
-    fake = FakeProvider()
-    app.state.provider_transport = httpx.MockTransport(fake)
-    return fake
-
-
-@pytest.fixture
-async def connection(admin, provider) -> dict:
-    response = await admin.post("/api/connections", json=BODY)
-    assert response.status_code == 201, response.text
-    return response.json()
 
 
 async def check(client, connection, name) -> dict:
@@ -128,7 +80,7 @@ async def test_half_empty_replies_fail_the_check_politely(admin, connection, pro
 
 
 async def test_openrouter_gets_recordings_in_its_own_format(admin, provider):
-    body = BODY | {"name": "Router", "preset": "openrouter"}
+    body = CONNECTION | {"name": "Router", "preset": "openrouter"}
     made = (await admin.post("/api/connections", json=body)).json()
     assert (await check(admin, made, "transcription"))["ok"] is True
     sent = json.loads(provider.requests[-1].content)
@@ -136,7 +88,7 @@ async def test_openrouter_gets_recordings_in_its_own_format(admin, provider):
 
 
 async def test_a_check_without_a_model_says_so(admin, provider):
-    made = (await admin.post("/api/connections", json=BODY | {"vision_model": " "})).json()
+    made = (await admin.post("/api/connections", json=CONNECTION | {"vision_model": " "})).json()
     assert made["vision_model"] is None
     response = await admin.post(f"/api/connections/{made['id']}/checks/vision")
     assert response.json()["error"]["code"] == "no_model"
@@ -214,15 +166,15 @@ async def test_only_the_admin_may_point_at_the_home_network(admin, member, provi
     ],
 )
 async def test_bad_details_are_refused(admin, change):
-    response = await admin.post("/api/connections", json=BODY | change)
+    response = await admin.post("/api/connections", json=CONNECTION | change)
     assert response.status_code == 422, response.text
     assert KEY not in response.text
 
 
 async def test_names_are_unique_for_one_person(admin, member, connection):
-    again = await admin.post("/api/connections", json=BODY | {"name": "work"})
+    again = await admin.post("/api/connections", json=CONNECTION | {"name": "work"})
     assert again.json()["error"]["code"] == "name_taken"
-    assert (await member.post("/api/connections", json=BODY)).status_code == 201
+    assert (await member.post("/api/connections", json=CONNECTION)).status_code == 201
 
 
 async def test_a_changed_master_key_asks_for_the_key_again(admin, connection, app):

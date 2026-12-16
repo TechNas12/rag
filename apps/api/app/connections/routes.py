@@ -54,8 +54,7 @@ async def change_connection(
 
 @router.delete("/{connection_id}", status_code=204)
 async def delete_connection(connection_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
-    await db.delete(await service.get_connection(db, user.id, connection_id))
-    await db.commit()
+    await service.delete(db, user.id, connection_id)
 
 
 @router.get("/{connection_id}/models")

@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 from collections.abc import AsyncIterator
 from dataclasses import asdict, dataclass
@@ -215,3 +216,55 @@ def make_reset_token(admin, member):
 @pytest.fixture
 async def member_reset_token(make_reset_token) -> str:
     return await make_reset_token()
+
+
+KEY = "provider-key-for-tests-abcd"
+MODELS = {
+    "chat_model": "chat-1",
+    "embedding_model": "embed-1",
+    "transcription_model": "hear-1",
+    "vision_model": "see-1",
+}
+CONNECTION = {"name": "Work", "preset": "openai", "api_key": KEY, **MODELS}
+
+
+class FakeProvider:
+    """Answers like a well-behaved provider. Tests change `replies` to make it misbehave."""
+
+    def __init__(self) -> None:
+        self.requests: list[httpx.Request] = []
+        self.replies: dict[str, httpx.Response] = {}
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        path = request.url.path.removeprefix("/v1").removeprefix("/api/v1")
+        if path in self.replies:
+            return self.replies[path]
+        if path == "/models":
+            return httpx.Response(200, json={"data": [{"id": "b"}, {"id": "models/a"}, {"x": 1}]})
+        if path == "/embeddings":
+            size = json.loads(request.content).get("dimensions", 1536)
+            return httpx.Response(200, json={"data": [{"embedding": [0.1] * size}]})
+        if path == "/audio/transcriptions":
+            return httpx.Response(200, json={"text": ""})
+        body = json.loads(request.content)
+        if "tools" in body:
+            call = {"function": {"name": "open_page", "arguments": '{"page": 7}'}}
+            message = {"content": None, "tool_calls": [call]}
+        else:
+            message = {"content": "Red." if "image_url" in str(body) else "ready"}
+        return httpx.Response(200, json={"choices": [{"message": message}]})
+
+
+@pytest.fixture
+def provider(app) -> FakeProvider:
+    fake = FakeProvider()
+    app.state.provider_transport = httpx.MockTransport(fake)
+    return fake
+
+
+@pytest.fixture
+async def connection(admin, provider) -> dict:
+    response = await admin.post("/api/connections", json=CONNECTION)
+    assert response.status_code == 201, response.text
+    return response.json()

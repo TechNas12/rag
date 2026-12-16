@@ -12,6 +12,7 @@ from app.connections.schemas import PRESET_URLS, CheckResult, ConnectionIn, Conn
 from app.crypto import CannotOpen, KeyBox
 from app.errors import AppError
 from app.providers.client import is_public
+from app.spaces.models import Space, SpaceModel
 
 MODEL_FOR = {
     "chat": "chat_model",
@@ -150,6 +151,19 @@ async def change(
     }
     await save(db)
     return connection
+
+
+async def delete(db: AsyncSession, user_id: uuid.UUID, connection_id: uuid.UUID) -> None:
+    # Locked, so no space can start using it between the question and the deletion.
+    connection = await get_connection(db, user_id, connection_id, lock=True)
+    uses = select(SpaceModel.space_id).where(SpaceModel.connection_id == connection.id)
+    names = list(
+        await db.scalars(select(Space.name).where(Space.id.in_(uses)).order_by(Space.name))
+    )
+    if names:
+        raise AppError("in_use", f"Choose other models first in: {', '.join(names)}.", 409)
+    await db.delete(connection)
+    await db.commit()
 
 
 async def keep_result(
