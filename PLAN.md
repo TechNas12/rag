@@ -67,7 +67,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 - [x] Search by meaning and keywords
 - [x] Answers with checked citations and recorded steps
 - [x] Screens for documents, conversations and "How this answer was found"
-- [x] The whole journey on production images with a fake provider, a worker killed midway, and memory measured with a 300-page PDF (API 125 MB, worker 94 MB at most)
+- [x] The whole journey on production images with a fake provider, a worker killed midway, and memory measured with a 300-page PDF (API 125 MB; worker 94 MB, read partway through)
 - [ ] Sanket adds a real PDF and Word file, asks about both, and checks every citation
 
 ## Still to check
