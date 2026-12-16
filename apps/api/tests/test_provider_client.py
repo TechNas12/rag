@@ -120,3 +120,17 @@ async def test_a_slow_provider_is_given_up_on():
     client.time_limit = 0.05
     with pytest.raises(ProviderError, match="too long"):
         await client.get_json("/models")
+
+
+async def test_a_streamed_reply_arrives_part_by_part():
+    body = ': hi\n\ndata: {"n": 1}\n\nevent: x\ndata:{"n": 2}\n\ndata: [DONE]\n\ndata: {"n": 3}\n\n'
+    headers = {"content-type": "text/event-stream; charset=utf-8"}
+    client = replying(lambda _: httpx.Response(200, text=body, headers=headers))
+    assert [part async for part in client.stream_json("/chat", {})] == [{"n": 1}, {"n": 2}]
+
+
+async def test_a_refused_stream_is_explained_without_the_key():
+    reply = httpx.Response(400, json={"error": {"message": f"Bad key {KEY}, sorry"}})
+    with pytest.raises(ProviderError, match="sorry") as caught:
+        [part async for part in replying(lambda _: reply).stream_json("/chat", {})]
+    assert KEY not in str(caught.value)

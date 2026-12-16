@@ -2,6 +2,7 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 import app.auth.models
+import app.chat.models
 import app.connections.models
 import app.documents.index_models
 import app.documents.models

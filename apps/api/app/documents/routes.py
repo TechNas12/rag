@@ -25,7 +25,12 @@ FilesDep = Annotated[Files, Depends(get_files)]
 @router.get("/spaces/{space_id}/documents")
 async def list_documents(space_id: uuid.UUID, user: CurrentUser, db: Db) -> list[DocumentOut]:
     await get_space(db, user.id, space_id)
-    return [DocumentOut.model_validate(one) for one in await service.all_documents(db, space_id)]
+    return await service.all_documents(db, space_id)
+
+
+@router.post("/spaces/{space_id}/rebuild", status_code=204)
+async def rebuild_documents(space_id: uuid.UUID, user: CurrentUser, db: Db) -> None:
+    await service.rebuild(db, user.id, space_id)
 
 
 @router.post("/spaces/{space_id}/documents", status_code=201)
@@ -76,12 +81,14 @@ async def finish_upload(
     document_id: uuid.UUID, user: CurrentUser, db: Db, files: FilesDep
 ) -> FinishedOut:
     document, already_there = await service.finish(db, user.id, document_id, files)
-    return FinishedOut(document=DocumentOut.model_validate(document), already_there=already_there)
+    [out] = await service.to_out(db, document.space_id, [document])
+    return FinishedOut(document=out, already_there=already_there)
 
 
 @router.post("/documents/{document_id}/retry")
 async def retry_document(document_id: uuid.UUID, user: CurrentUser, db: Db) -> DocumentOut:
-    return DocumentOut.model_validate(await service.retry(db, user.id, document_id))
+    document = await service.retry(db, user.id, document_id)
+    return (await service.to_out(db, document.space_id, [document]))[0]
 
 
 @router.get("/documents/{document_id}/file", response_class=FileResponse)

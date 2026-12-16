@@ -60,3 +60,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 16:55:11 IST: confirmed phase 2 is fully committed; wrote the detailed plan for phase 3 (documents, search, cited answers)
 - 2026-12-16 17:01:18 IST: Sanket approved phase 3; on branch phase-3-documents, built uploading in parts and listing documents; 220 API tests pass
 - 2026-12-16 17:13:11 IST: built reading, splitting and embedding of PDF, Word, Markdown, text and HTML files, and the worker that does it; 258 API tests pass
+- 2026-12-16 17:20:58 IST: built search by meaning and keywords, and answers with checked citations and recorded steps; 298 API tests pass; added the new tables to the local database

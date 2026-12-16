@@ -69,6 +69,7 @@ async def app(test_database, tmp_path):
         if names:
             await connection.execute(text(f"truncate {names} restart identity cascade"))
     yield app
+    await app.state.runs.stop_all()
     await app.state.engine.dispose()
 
 
@@ -242,6 +243,7 @@ class FakeProvider:
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
         self.replies: dict[str, httpx.Response] = {}
+        self.answer = ["Two mon", "ths [", "1]."]
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -261,7 +263,21 @@ class FakeProvider:
             message = {"content": None, "tool_calls": [call]}
         else:
             message = {"content": "Red." if "image_url" in str(body) else "ready"}
+        if body.get("stream"):
+            return streamed(self.answer)
         return httpx.Response(200, json={"choices": [{"message": message}]})
+
+
+async def finish_answers(app) -> None:
+    runs = list(app.state.runs._runs.values())
+    await asyncio.gather(*(run.task for run in runs))
+
+
+def streamed(parts: list[str], end: str = "data: [DONE]\n\n") -> httpx.Response:
+    chunks = [{"choices": [{"delta": {"content": part}}]} for part in parts]
+    chunks.append({"choices": [], "usage": {"prompt_tokens": 50, "completion_tokens": 7}})
+    lines = "".join(f"data: {json.dumps(chunk)}\n\n" for chunk in chunks)
+    return httpx.Response(200, text=lines + end, headers={"content-type": "text/event-stream"})
 
 
 @pytest.fixture
@@ -289,15 +305,14 @@ async def space(admin, connection) -> dict:
 def upload(admin, space):
     """Sends a whole file the way the browser does, and returns the document."""
 
-    async def send(name: str, content: bytes, client=None) -> dict:
-        client = client or admin
+    async def send(name: str, content: bytes) -> dict:
         body = {"name": name, "size": len(content)}
-        started = await client.post(f"/api/spaces/{space['id']}/documents", json=body)
+        started = await admin.post(f"/api/spaces/{space['id']}/documents", json=body)
         assert started.status_code == 201, started.text
         path = f"/api/documents/{started.json()['id']}"
-        sent = await client.put(f"{path}/upload?offset=0", content=content)
+        sent = await admin.put(f"{path}/upload?offset=0", content=content)
         assert sent.status_code == 200, sent.text
-        finished = await client.post(f"{path}/finish")
+        finished = await admin.post(f"{path}/finish")
         assert finished.status_code == 200, finished.text
         return finished.json()["document"]
 

@@ -5,13 +5,16 @@ import ipaddress
 import json
 import re
 import socket
-from collections.abc import Iterable
+from collections.abc import AsyncIterator, Iterable
+from contextlib import asynccontextmanager
 from typing import Any
 
 import httpcore
 import httpx
 
 TIME_LIMIT = 45.0
+STREAM_SILENCE = 120.0  # some models think for a while before the first word
+TOO_SLOW = "The provider took too long to answer."
 SIZE_LIMIT = 8 * 1024 * 1024
 
 REFUSALS = {
@@ -88,6 +91,15 @@ def public_transport() -> httpx.AsyncHTTPTransport:
     return transport
 
 
+async def read_all(response: httpx.Response) -> bytes:
+    raw = bytearray()
+    async for part in response.aiter_bytes():
+        raw += part
+        if len(raw) > SIZE_LIMIT:
+            raise ProviderError("The provider's reply was too large.")
+    return bytes(raw)
+
+
 class ProviderClient:
     def __init__(
         self,
@@ -117,35 +129,69 @@ class ProviderClient:
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._key}"} if self._key else {}
 
-    async def _send(self, method: str, path: str, **content: Any) -> dict[str, Any]:
+    @property
+    def host(self) -> str:
+        return httpx.URL(self.base_url).host
+
+    @asynccontextmanager
+    async def _open(
+        self, method: str, path: str, silence: float, **content: Any
+    ) -> AsyncIterator[httpx.Response]:
+        """`silence` is how many seconds may pass without anything arriving."""
         transport = self._transport or (
             httpx.AsyncHTTPTransport() if self._allow_private else public_transport()
         )
-        raw = bytearray()
         try:
             # trust_env is off so that proxy settings can't reroute a key.
             # Redirects aren't followed.
             async with (
-                asyncio.timeout(self.time_limit),
                 httpx.AsyncClient(
                     transport=transport,
                     trust_env=False,
-                    timeout=self.time_limit,
+                    timeout=silence,
                     headers=self._headers(),
                 ) as client,
                 client.stream(method, self.base_url + path, **content) as response,
             ):
-                async for part in response.aiter_bytes():
-                    raw += part
-                    if len(raw) > SIZE_LIMIT:
-                        raise ProviderError("The provider's reply was too large.")
-        except (TimeoutError, httpx.TimeoutException) as error:
-            raise ProviderError("The provider took too long to answer.", temporary=True) from error
+                yield response
+        except httpx.TimeoutException as error:
+            raise ProviderError(TOO_SLOW, temporary=True) from error
         except (httpx.HTTPError, httpx.InvalidURL) as error:
             raise ProviderError(
                 "Can't reach the provider. Check the address.", temporary=True
             ) from error
-        return self._read(response.status_code, bytes(raw))
+
+    async def _send(self, method: str, path: str, **content: Any) -> dict[str, Any]:
+        try:
+            async with (
+                asyncio.timeout(self.time_limit),  # for everything, from connecting to the end
+                self._open(method, path, self.time_limit, **content) as response,
+            ):
+                return self._read(response.status_code, await read_all(response))
+        except TimeoutError as error:
+            raise ProviderError(TOO_SLOW, temporary=True) from error
+
+    async def stream_json(self, path: str, body: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
+        """Each part of a reply that the provider sends bit by bit."""
+        size = 0
+        async with self._open("POST", path, STREAM_SILENCE, json=body) as response:
+            kind = response.headers.get("content-type", "")
+            if response.status_code != 200 or "text/event-stream" not in kind:
+                self._read(response.status_code, await read_all(response))
+                raise ProviderError("The provider can't send its answer bit by bit.")
+            async for line in response.aiter_lines():
+                size += len(line)
+                if size > SIZE_LIMIT:
+                    raise ProviderError("The provider's reply was too large.")
+                data = line.removeprefix("data:").strip()
+                if data == "[DONE]":
+                    return
+                if not line.startswith("data:") or not data:
+                    continue
+                part = self._read(200, data.encode())
+                if part.get("error"):
+                    raise ProviderError(self._explain(200, part))
+                yield part
 
     def _read(self, status: int, raw: bytes) -> dict[str, Any]:
         try:
