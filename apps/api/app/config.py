@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     database_url: str
     public_origin: str
     session_days: int = 30
+    # For development only: the page at /api/docs runs scripts from another site.
+    api_docs: bool = False
 
     @field_validator("public_origin")
     @classmethod

@@ -6,7 +6,12 @@ from sqlalchemy import delete, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.models import Invite, PasswordReset, Session, User
-from app.auth.ratelimit import begin_attempt, clear_attempts
+from app.auth.ratelimit import (
+    begin_attempt,
+    clear_attempts,
+    password_change_key,
+    unknown_name_key,
+)
 from app.auth.schemas import LoginIn, SignupIn
 from app.auth.secrets import hash_password, hash_token, hasher, new_token, verify_password
 from app.errors import AppError
@@ -139,8 +144,10 @@ async def reset_password(db: AsyncSession, raw: str, password: str) -> None:
 
 
 async def change_password(
-    db: AsyncSession, user: User, current: str, new: str, session_raw: str
+    db: AsyncSession, user: User, current: str, new: str, session_raw: str, address: str
 ) -> None:
+    key = password_change_key(user.id)
+    await begin_attempt(db, key, address)
     wrong = AppError("wrong_password", "Your current password isn't right.", 403)
     checked = user.password_hash
     if not await verify_password(current, checked):
@@ -151,6 +158,7 @@ async def change_password(
     if await lock_password(db, user) != checked:
         raise wrong
     user.password_hash = new_hash
+    await clear_attempts(db, key)
     others = Session.token_hash != hash_token(session_raw)
     await db.execute(delete(Session).where(Session.user_id == user.id, others))
 
@@ -163,7 +171,7 @@ async def find_user(db: AsyncSession, identifier: str) -> User | None:
 async def log_in(db: AsyncSession, details: LoginIn, address: str) -> User:
     user = await find_user(db, details.identifier)
     # One limit per account, whether the person types their username or email.
-    key = user.username if user else details.identifier
+    key = user.username if user else unknown_name_key(details.identifier)
     await begin_attempt(db, key, address)
     checked = user.password_hash if user else DUMMY_HASH
     matches = await verify_password(details.password, checked)

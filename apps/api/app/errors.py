@@ -3,7 +3,11 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException
+
+from app.headers import PROTECTIVE_HEADERS
 
 log = logging.getLogger(__name__)
 
@@ -47,7 +51,18 @@ def install_error_handlers(app: FastAPI) -> None:
         message = str(first["msg"]).removeprefix("Value error, ")
         return error_response("invalid_input", f"{field}: {message}", 422)
 
+    @app.exception_handler(OperationalError)
+    @app.exception_handler(InterfaceError)
+    @app.exception_handler(PoolTimeoutError)
+    async def database_unavailable(_: Request, error: Exception) -> JSONResponse:
+        log.error("Database unavailable: %s", error)
+        return error_response(
+            "database_unavailable", "The database isn't ready. Try again in a minute.", 503
+        )
+
     @app.exception_handler(Exception)
     async def unexpected_error(_: Request, error: Exception) -> JSONResponse:
         log.error("Unhandled error", exc_info=error)
-        return error_response("server_error", "Something went wrong on the server. Try again.", 500)
+        # Starlette sends this one from outside our middleware, so it needs the headers here.
+        message = "Something went wrong on the server. Try again."
+        return error_response("server_error", message, 500, PROTECTIVE_HEADERS)

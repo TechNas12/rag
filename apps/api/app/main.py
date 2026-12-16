@@ -12,6 +12,7 @@ from app.auth.routes import router as auth_router
 from app.config import Settings
 from app.db import make_engine
 from app.errors import install_error_handlers
+from app.headers import ProtectiveHeaders
 from app.origin import OriginCheck
 
 
@@ -26,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="RAG workspace",
         lifespan=lifespan,
-        openapi_url="/api/openapi.json",
+        openapi_url="/api/openapi.json" if settings.api_docs else None,
         docs_url="/api/docs",
         redoc_url=None,
     )
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessions = async_sessionmaker(app.state.engine, expire_on_commit=False)
     install_error_handlers(app)
     app.add_middleware(OriginCheck, public_origin=settings.public_origin)
+    app.add_middleware(ProtectiveHeaders)  # added last, so it also covers refusals above
     app.include_router(auth_router)
     app.include_router(admin_router)
 

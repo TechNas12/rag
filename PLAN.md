@@ -51,9 +51,9 @@ searches, and can open any answer to see how it was found. It runs on the home s
 
 ## Small fixes left from the phase 1 review
 
-- [ ] Limit wrong guesses of the current password on the account page
-- [ ] Return a clear error, not a server error, when a sign-in name contains a NUL character
-- [ ] Say "the database isn't ready" (503) on every API address during an outage, not only the health check
-- [ ] Turn off `/api/docs` in production, and send the web app's protective headers from the API too
-- [ ] Stop storing unknown sign-in names as typed
-- [ ] Pin the base images by digest
+- [x] Limit wrong guesses of the current password on the account page
+- [x] Return a clear error, not a server error, when a sign-in name contains a NUL character
+- [x] Say "the database isn't ready" (503) on every API address during an outage, not only the health check
+- [x] Turn off `/api/docs` in production, and send the web app's protective headers from the API too
+- [x] Stop storing unknown sign-in names as typed
+- [x] Pin the base images by digest

@@ -33,3 +33,6 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 09:28:44 IST: the independent review finished: nothing critical, 4 important and 9 minor findings; started fixing the important ones
 - 2026-12-16 09:33:39 IST: fixed the 4 important review findings and 4 minor ones, each code fix with a test that failed first; 74 API tests, 21 web tests and the browser journey pass; pushing the branch
 - 2026-12-16 09:36:04 IST: GitHub's checks passed on the fixes; listed the postponed findings in PLAN.md and merging to main
+- 2026-12-16 09:39:12 IST: merged to main (0c937ac); GitHub's checks passed and both images were published, publicly downloadable
+- 2026-12-16 09:41:43 IST: Sanket asked for the six small review fixes before deployment; started on branch phase-1-small-fixes
+- 2026-12-16 09:46:13 IST: made the six small review fixes; 89 API tests, 21 web tests and the browser journey on rebuilt production images pass; pushing branch phase-1-small-fixes

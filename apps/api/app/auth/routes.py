@@ -47,7 +47,12 @@ async def change_password(
     details: ChangePasswordIn, request: Request, user: CurrentUser, db: Db
 ) -> None:
     await service.change_password(
-        db, user, details.current_password, details.new_password, request.cookies[COOKIE]
+        db,
+        user,
+        details.current_password,
+        details.new_password,
+        request.cookies[COOKIE],
+        client_address(request),
     )
     await db.commit()
 
