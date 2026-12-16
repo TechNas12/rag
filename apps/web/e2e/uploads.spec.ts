@@ -47,7 +47,7 @@ test("from a file to a cited answer", async ({ browser }) => {
     await makeSpace(page);
     await page.reload();
     await page.getByRole("link", { name: /^Home papers/ }).click();
-    await expect(page.getByText("Add a document, then ask about it.")).toBeVisible();
+    await expect(page.getByText("Add a document, then ask about it here.")).toBeVisible();
     await fitsTheScreen(page, "desktop-space-empty");
     await page.getByLabel(/^Add documents/).setInputFiles([
       { name: "lease.pdf", mimeType: "application/pdf", buffer: lease },
@@ -79,6 +79,7 @@ test("from a file to a cited answer", async ({ browser }) => {
   await test.step("an answer is written while its steps are shown", async () => {
     await ask("How much written notice must the tenant give?");
     await expect(page).toHaveURL(/\/chat\//);
+    await expect(page.getByRole("link", { name: /^How much written notice/ })).toHaveAttribute("aria-current", "page");
     await expect(button("Stop")).toBeVisible();
     await expect(page.getByText("Sent to your provider")).toBeVisible();
     await expect(page.getByText("The documents say:")).toBeVisible();
@@ -91,6 +92,7 @@ test("from a file to a cited answer", async ({ browser }) => {
     await button("Open passage 1").click();
     const passage = page.getByRole("complementary", { name: "Passage 1" });
     await expect(passage).toContainText("Termination, page 2");
+    await page.waitForTimeout(400);
     await expect(passage.getByRole("blockquote")).toContainText("two months of written notice");
     await expect(passage.getByRole("link")).toHaveAttribute("href", /#page=2$/);
     await button(/^How this answer was found/).click();
@@ -120,8 +122,10 @@ test("from a file to a cited answer", async ({ browser }) => {
     await expect(page.getByRole("complementary", { name: "Passage 1" })).toBeInViewport();
     await page.screenshot({ path: "test-results/shots/phone-passage.png" });
     await page.keyboard.press("Escape");
-    await page.getByRole("link", { name: "Back to Home papers" }).click();
+    await button(/^Documents$/).click();
+    await expect(page.getByRole("complementary", { name: "Documents" })).toBeInViewport();
     await expect(page.getByText(/^Ready, /)).toHaveCount(2);
+    await page.waitForTimeout(400); // until it has slid in, for the picture
     await fitsTheScreen(page, "phone-space-documents");
   });
 
@@ -132,7 +136,9 @@ test("from a file to a cited answer", async ({ browser }) => {
     await expect(page.getByText(/^This kind of file can't be added/)).toBeVisible();
     await page.getByLabel("Replace garden rules.docx").setInputFiles(file);
     await expect(button(/^new rules\.docx.*Ready, /)).toBeVisible();
-    await expect(button(/^garden rules\.docx/)).toHaveCount(0);
+    // The open answer still names the old one among its steps, so look only at the panel.
+    const panel = page.getByRole("complementary", { name: "Documents" });
+    await expect(panel.getByRole("button", { name: /^garden rules\.docx/ })).toHaveCount(0);
     await expect(page.getByText("Papers about a flat: lease.pdf and new rules.docx.")).toBeVisible();
     await expect(page.getByText(/^Ready, /)).toHaveCount(2);
   });
@@ -142,18 +148,20 @@ test("from a file to a cited answer", async ({ browser }) => {
     await fitsTheScreen(page, "phone-delete-document");
     await button("Delete for good").click();
     await expect(page.getByText(/^Ready, /)).toHaveCount(1);
-    await page.getByRole("link", { name: /^How much written notice/ }).click();
+    await page.reload(); // the conversation on screen still has its link to the document
     await button("Open passage 1").first().click();
     await expect(page.getByText("This document has been deleted.")).toBeVisible();
   });
 
   await test.step("a deleted conversation is no longer shown", async () => {
     const address = page.url();
-    await page.getByRole("link", { name: "Back to Home papers" }).click();
+    await page.keyboard.press("Escape");
+    await button("Conversations").click();
     await button(/^Delete “How much written notice/).click();
     await fitsTheScreen(page, "phone-delete-conversation");
     await page.getByRole("button", { name: "Delete", exact: true }).click();
-    await expect(page.getByText("None yet. Ask your first question above.")).toBeVisible();
+    await expect(page.getByPlaceholder("Ask about your document")).toBeVisible();
+    await expect(page.getByRole("link", { name: /^How much written notice/ })).toHaveCount(0);
     await page.goto(address);
     await expect(page.getByText("This conversation doesn't exist.")).toBeVisible();
   });

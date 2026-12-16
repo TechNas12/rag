@@ -98,12 +98,13 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-@media (width >= 1024px) {
+/* On a wide screen it lies over the documents it comes from. */
+@media (width >= 1100px) {
   .passage {
-    inset: 6rem max(1.5rem, calc(50vw - 560px + 1.5rem)) auto auto;
-    width: 24rem;
-    max-height: calc(100dvh - 8rem);
-    border-radius: 0.5rem;
+    inset: 4.8125rem 0.75rem 0.75rem auto;
+    width: 22rem;
+    max-height: none;
+    border-radius: 1.25rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

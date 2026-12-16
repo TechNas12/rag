@@ -70,7 +70,7 @@ test("from a provider key to a space with its own settings", async ({ browser })
   await test.step("the space chooses its models and settings, and keeps them", async () => {
     await page.getByRole("link", { name: "Sourcebook" }).click();
     await page.getByRole("link", { name: /^Flat/ }).click();
-    await page.getByRole("link", { name: "Settings" }).click();
+    await page.getByRole("link", { name: "Space settings" }).click();
     for (const role of ["Answers", "Embedding"]) {
       await page.getByRole("group", { name: role }).getByLabel("Provider").selectOption("Home proxy");
     }
@@ -108,9 +108,13 @@ test("from a provider key to a space with its own settings", async ({ browser })
     await fitsTheScreen(page, "phone-providers");
     await page.goto("/spaces");
     await page.getByRole("link", { name: /^Flat/ }).click();
-    await expect(page.getByText("Add documents", { exact: true })).toBeVisible();
     await fitsTheScreen(page, "phone-space");
-    await page.getByRole("link", { name: "Settings" }).click();
+    await button("Add a document").click();
+    await expect(page.getByText("Add documents", { exact: true })).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(button("Add a document")).toBeFocused();
+    await button("Conversations").click();
+    await page.getByRole("link", { name: "Space settings" }).click();
     await expect(page.getByRole("heading", { name: "Search", exact: true })).toBeVisible();
     await fitsTheScreen(page, "phone-space-settings");
   });

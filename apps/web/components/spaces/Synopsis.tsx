@@ -50,9 +50,9 @@ export function Synopsis({ spaceId, documents }: { spaceId: string; documents: D
 
   if (!text && !writing && !problem) return null;
   return (
-    <section aria-busy={writing} className="panel px-6 py-8 sm:px-10">
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 className="text-2xl">What’s in this space</h2>
+    <section aria-busy={writing} className="mb-7 border-b border-line pb-6">
+      <div className="mb-1 flex items-center justify-between gap-4">
+        <h2 className="text-xl">What’s in this space</h2>
         <button
           type="button"
           title="Write again"
@@ -75,7 +75,7 @@ export function Synopsis({ spaceId, documents }: { spaceId: string; documents: D
           </svg>
         </button>
       </div>
-      {text && <p className="max-w-[72ch] text-lg leading-relaxed whitespace-pre-line text-soft">{text}</p>}
+      {text && <p className="leading-relaxed whitespace-pre-line text-soft">{text}</p>}
       <p role="status" className="mt-2 text-sm text-muted empty:hidden">
         {writing && (text ? "Updating it for your current documents" : "Reading your documents")}
       </p>
