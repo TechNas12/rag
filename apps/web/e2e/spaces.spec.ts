@@ -108,7 +108,7 @@ test("from a provider key to a space with its own settings", async ({ browser })
     await fitsTheScreen(page, "phone-providers");
     await page.goto("/spaces");
     await page.getByRole("link", { name: /^Flat/ }).click();
-    await expect(page.getByRole("heading", { name: "Ready for documents" })).toBeVisible();
+    await expect(page.getByText("Add documents", { exact: true })).toBeVisible();
     await fitsTheScreen(page, "phone-space");
     await page.getByRole("link", { name: "Settings" }).click();
     await expect(page.getByRole("heading", { name: "Search", exact: true })).toBeVisible();

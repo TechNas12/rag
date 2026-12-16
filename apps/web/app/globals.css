@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/folder.css";
+@import "./styles/chat.css";
 
 /* Black stone, paper and soft green light. The landing page and the app share it. */
 @theme {

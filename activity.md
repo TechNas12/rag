@@ -61,3 +61,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 17:01:18 IST: Sanket approved phase 3; on branch phase-3-documents, built uploading in parts and listing documents; 220 API tests pass
 - 2026-12-16 17:13:11 IST: built reading, splitting and embedding of PDF, Word, Markdown, text and HTML files, and the worker that does it; 258 API tests pass
 - 2026-12-16 17:20:58 IST: built search by meaning and keywords, and answers with checked citations and recorded steps; 298 API tests pass; added the new tables to the local database
+- 2026-12-16 17:50:37 IST: built the document, conversation and passage screens; tested the whole journey on production images, a worker killed midway through 1,200 pages, and memory; fixed what my review found (stopping twice, answers cut short, endless answers); 301 API tests, 47 web tests and 3 browser journeys pass

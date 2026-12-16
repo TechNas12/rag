@@ -144,3 +144,79 @@
     translate: var(--to, 0 100%);
   }
 }
+
+/* A small sheet of paper that names its kind of file. */
+.kind {
+  flex-shrink: 0;
+  display: grid;
+  place-items: end center;
+  width: 2.5rem;
+  height: 3.1rem;
+  padding-bottom: 0.3rem;
+  border-radius: 0.2rem 0.75rem 0.2rem 0.2rem;
+  background:
+    linear-gradient(#b3b1a6, #b3b1a6) 0.4rem 0.6rem / 1rem 0.12rem no-repeat,
+    linear-gradient(#b3b1a6, #b3b1a6) 0.4rem 1rem / 1.6rem 0.12rem no-repeat,
+    linear-gradient(#b3b1a6, #b3b1a6) 0.4rem 1.4rem / 1.3rem 0.12rem no-repeat,
+    linear-gradient(160deg, #f3f1ea, #d9d6ca);
+  color: var(--ink-of-kind, #3c5a40);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.kind[data-kind="pdf"] {
+  --ink-of-kind: #8f3a26;
+}
+.kind[data-kind="docx"] {
+  --ink-of-kind: #24556b;
+}
+
+/* A thin bar that fills, or moves when nobody knows how long it takes. */
+.bar {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 0.25rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: rgb(163 187 162 / 0.2);
+  &::-webkit-progress-bar {
+    background: transparent;
+  }
+  &::-webkit-progress-value {
+    border-radius: 1rem;
+    background: var(--color-sage);
+    transition: width 0.4s;
+  }
+  &::-moz-progress-bar {
+    background: var(--color-sage);
+  }
+  &:indeterminate {
+    background: linear-gradient(90deg, transparent, var(--color-sage), transparent) 0 0 / 40% 100% no-repeat
+      rgb(163 187 162 / 0.2);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar:indeterminate {
+    animation: sweep 1.6s ease-in-out infinite;
+  }
+  .sheet-in {
+    animation: sheet-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+}
+@keyframes sweep {
+  from {
+    background-position: -70% 0, 0 0;
+  }
+  to {
+    background-position: 170% 0, 0 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 -1rem;
+    rotate: -1.5deg;
+  }
+}

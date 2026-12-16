@@ -23,6 +23,8 @@ from app.spaces.schemas import SpaceSettings
 
 log = logging.getLogger(__name__)
 
+TIME_LIMIT = 600.0  # seconds for a whole answer
+
 
 @dataclass
 class Asked:
@@ -47,6 +49,7 @@ class Answer:
         self.passages: list[Candidate] = []
         self.steps: list[dict[str, Any]] = []
         self.usage: dict[str, Any] | None = None
+        self.cut_short = False
         self._since = time.monotonic()
 
     def record(self, kind: str, **detail: Any) -> None:
@@ -59,14 +62,20 @@ class Answer:
     async def write(self) -> None:
         status, problem = "done", None
         try:
-            await self.find_and_answer()
+            async with asyncio.timeout(TIME_LIMIT):
+                await self.find_and_answer()
+            if self.cut_short:
+                problem = "The model reached its length limit, so this answer isn't complete."
         except asyncio.CancelledError:
             status = "stopped"
+        except TimeoutError:
+            status, problem = "failed", "The answer took too long, so it was ended."
         except (AppError, ProviderError) as error:
             status, problem = "failed", str(error)
         except Exception:
             log.exception("Answer %s failed", self.asked.message_id)
             status, problem = "failed", "Something went wrong on the server. Ask again."
+        self.run.ending = True
         await self.save(status, problem)
 
     async def find_and_answer(self) -> None:
@@ -108,6 +117,7 @@ class Answer:
                 if isinstance(part.get("usage"), dict):
                     self.usage = part["usage"]
                 self.add_text(text_of(part))
+                self.cut_short |= first_choice(part).get("finish_reason") == "length"
         if not self.text.strip():
             raise ProviderError("The model answered with nothing. Ask again.")
 
@@ -185,10 +195,14 @@ def considered(candidates: list[Candidate]) -> list[dict[str, Any]]:
     return rows
 
 
-def text_of(reply: dict[str, Any], holder: str = "delta") -> str:
-    """The text in a reply, or in one part of a streamed one."""
+def first_choice(reply: dict[str, Any]) -> dict[str, Any]:
     choices = reply.get("choices")
     first = choices[0] if isinstance(choices, list) and choices else None
-    held = first.get(holder) if isinstance(first, dict) else None
+    return first if isinstance(first, dict) else {}
+
+
+def text_of(reply: dict[str, Any], holder: str = "delta") -> str:
+    """The text in a reply, or in one part of a streamed one."""
+    held = first_choice(reply).get(holder)
     text = held.get("content") if isinstance(held, dict) else None
     return text if isinstance(text, str) else ""

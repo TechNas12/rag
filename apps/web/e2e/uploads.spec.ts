@@ -1,0 +1,127 @@
+import { expect, test, type Page } from "@playwright/test";
+import { makeDocx, makePdf } from "./files";
+import { ADMIN, DESKTOP, fitsTheScreen, PHONE, problems, signIn, watch } from "./helpers";
+
+const LEASE = `<title>Lease</title><h1>Lease</h1><p>This is the lease of the flat.</p>
+  <h1 style="break-before: page">Termination</h1>
+  <p>The tenant must give two months of written notice before leaving.</p>
+  <h1 style="break-before: page">Pets</h1><p>One small dog is allowed in the garden.</p>`;
+
+/** A space that uses the provider spaces.spec.ts left behind. */
+const makeSpace = (page: Page) =>
+  page.evaluate(async () => {
+    const send = async (method: string, path: string, body?: object) => {
+      const headers = { "Content-Type": "application/json" };
+      const reply = await fetch(`/api${path}`, { method, headers, body: body && JSON.stringify(body) });
+      return reply.json();
+    };
+    const [provider] = await send("GET", "/connections");
+    const space = await send("POST", "/spaces", { name: "Home papers" });
+    const model = (name: string) => ({ connection_id: provider.id, model: name });
+    const models = { chat: model("small-chat"), embedding: model("embedder") };
+    await send("PATCH", `/spaces/${space.id}`, { models });
+  });
+
+// Runs after spaces.spec.ts.
+test("from a file to a cited answer", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: DESKTOP });
+  const lease = await makePdf(await context.newPage(), LEASE);
+  const page = watch(await context.newPage());
+  const button = (name: string | RegExp) => page.getByRole("button", { name });
+  const ask = async (question: string) => {
+    await page.getByLabel("Your question").fill(question);
+    await page.getByLabel("Your question").press("Enter");
+  };
+
+  await test.step("a PDF and a Word file become ready", async () => {
+    await page.goto("/login");
+    await signIn(page, ADMIN.username, ADMIN.password);
+    await expect(page.getByRole("heading", { name: "No spaces yet" })).toBeVisible();
+    await makeSpace(page);
+    await page.reload();
+    await page.getByRole("link", { name: /^Home papers/ }).click();
+    await expect(page.getByText("Add a document, then ask about it.")).toBeVisible();
+    await fitsTheScreen(page, "desktop-space-empty");
+    await page.getByLabel(/^Add documents/).setInputFiles([
+      { name: "lease.pdf", mimeType: "application/pdf", buffer: lease },
+      {
+        name: "garden rules.docx",
+        mimeType: "application/octet-stream",
+        buffer: makeDocx("Barbecue", ["A barbecue is allowed until nine in the evening."]),
+      },
+    ]);
+    await expect(page.getByText(/^Ready, /)).toHaveCount(2, { timeout: 30_000 });
+    await fitsTheScreen(page, "desktop-space-documents");
+  });
+
+  await test.step("the same file isn't kept twice, and an unknown kind is refused", async () => {
+    await page.getByLabel(/^Add documents/).setInputFiles([
+      { name: "copy.pdf", mimeType: "application/pdf", buffer: lease },
+      { name: "song.mp3", mimeType: "audio/mpeg", buffer: Buffer.from("la") },
+    ]);
+    await expect(page.getByText("copy.pdf is already here, as lease.pdf.")).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: /\w/ })).toBeVisible();
+    await button("Dismiss").click();
+  });
+
+  await test.step("an answer is written while its steps are shown", async () => {
+    await ask("How much written notice must the tenant give?");
+    await expect(page).toHaveURL(/\/chat\//);
+    await expect(button("Stop")).toBeVisible();
+    await expect(page.getByText("Sent to your provider")).toBeVisible();
+    await expect(page.getByText("The documents say:")).toBeVisible();
+    await expect(button("Ask")).toBeVisible();
+    await expect(page.getByText("two months of written notice").first()).toBeVisible();
+    await expect(page.getByText("[99]")).toHaveCount(0);
+  });
+
+  await test.step("the citation opens the passage, and the steps explain it", async () => {
+    await button("Open passage 1").click();
+    const passage = page.getByRole("complementary", { name: "Passage 1" });
+    await expect(passage).toContainText("Termination, page 2");
+    await expect(passage.getByRole("blockquote")).toContainText("two months of written notice");
+    await expect(passage.getByRole("link")).toHaveAttribute("href", /#page=2$/);
+    await button(/^How this answer was found/).click();
+    await expect(page.getByText("Sent, and cited as 1")).toBeVisible();
+    await expect(page.getByText(/Took out \[99\]/)).toBeVisible();
+    await fitsTheScreen(page, "desktop-answer");
+    await page.keyboard.press("Escape");
+    await expect(passage).toBeHidden();
+    await expect(button("Open passage 1")).toBeFocused();
+  });
+
+  await test.step("a follow-up can be stopped, and everything is still there later", async () => {
+    await ask("Is a barbecue allowed in the evening?");
+    await expect(page.getByText("The documents say:")).toHaveCount(2);
+    await button("Stop").click();
+    await expect(page.getByText("You stopped this answer.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("You stopped this answer.")).toBeVisible();
+    await expect(button("Open passage 1").first()).toBeVisible();
+  });
+
+  await test.step("everything fits a phone", async () => {
+    await page.setViewportSize(PHONE);
+    await button(/^How this answer was found/).first().click();
+    await fitsTheScreen(page, "phone-answer");
+    await button("Open passage 1").first().click();
+    await expect(page.getByRole("complementary", { name: "Passage 1" })).toBeInViewport();
+    await page.screenshot({ path: "test-results/shots/phone-passage.png" });
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: "Back to Home papers" }).click();
+    await expect(page.getByText(/^Ready, /)).toHaveCount(2);
+    await fitsTheScreen(page, "phone-space-documents");
+  });
+
+  await test.step("an answer outlives its document", async () => {
+    await button(/^lease\.pdf/).click();
+    await button("Delete lease.pdf").click();
+    await button("Delete for good").click();
+    await expect(page.getByText(/^Ready, /)).toHaveCount(1);
+    await page.getByRole("link", { name: /^How much written notice/ }).click();
+    await button("Open passage 1").first().click();
+    await expect(page.getByText("This document has been deleted.")).toBeVisible();
+  });
+
+  expect(problems, "errors in the browser console").toEqual([]);
+});

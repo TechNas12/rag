@@ -12,6 +12,7 @@ class Run:
     def __init__(self) -> None:
         self.events: list[tuple[str, Any]] = []
         self.finished = False
+        self.ending = False  # being saved, or told to stop: interrupting now would lose it
         self.task: asyncio.Task[None] | None = None
         self._news = asyncio.Event()
 
@@ -65,8 +66,10 @@ class Runs:
     async def stop(self, message_id: uuid.UUID) -> None:
         run = self._runs.get(message_id)
         if run and run.task:
-            run.task.cancel()
-            await asyncio.gather(run.task, return_exceptions=True)
+            if not run.ending:
+                run.ending = True
+                run.task.cancel()
+            await asyncio.wait([run.task])
 
     async def stop_all(self) -> None:
         for message_id in list(self._runs):

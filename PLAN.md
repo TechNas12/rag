@@ -36,7 +36,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | 0. Server check | Proof that the server can run this | Done, except two checks listed below |
 | 1. Foundation | Accounts, sign-in, deployment | In progress |
 | 2. Spaces and keys | Provider connections, spaces, all settings | Built on branch `phase-2-spaces`; tried with a real OpenAI key |
-| 3. First usable version | Add text documents, ask questions, cited answers, "How this answer was found" | Planned in detail |
+| 3. First usable version | Add text documents, ask questions, cited answers, "How this answer was found" | Built on branch `phase-3-documents`; waiting for Sanket to try it with real files |
 | 4. Smart search | Method chosen per document, PageIndex trees, Deep mode | Not started |
 | 5. Media | Scans, images, audio, video, timestamps | Not started |
 | 6. Finish | App API keys, evaluation report, README | Not started |
@@ -60,7 +60,19 @@ searches, and can open any answer to see how it was found. It runs on the home s
 - [x] Sanket saved a real key and ran the checks: everything passed except the embedding model, which was the wrong kind
 - [ ] Sanket switches to an embedding model that works, in the provider and in the space
 
+## Phase 3 tasks
+
+- [x] Uploading in parts, and listing documents
+- [x] Reading, splitting and embedding, in a separate worker
+- [x] Search by meaning and keywords
+- [x] Answers with checked citations and recorded steps
+- [x] Screens for documents, conversations and "How this answer was found"
+- [x] The whole journey on production images with a fake provider, a worker killed midway, and memory measured with a 300-page PDF (API 125 MB, worker 94 MB at most)
+- [ ] Sanket adds a real PDF and Word file, asks about both, and checks every citation
+
 ## Still to check
+
+- Search quality. The fake provider proves the path, not how good real answers are
 
 - The default models with real keys. They come from the providers' documentation and haven't been called yet
 - Phase 3: GPT-6 Luna accepts tools through `/chat/completions` only with `reasoning_effort: "none"`. The check handles this; Deep search must too

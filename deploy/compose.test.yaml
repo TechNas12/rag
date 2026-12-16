@@ -43,7 +43,9 @@ services:
     command: ["python", "-m", "app.worker"]
     environment: *env
     volumes: ["files:/data"]
-    healthcheck: { disable: true }
+    healthcheck:
+      test: ["CMD", "true"] # it has no address to ask, and its container stops when it does
+      interval: 2s
     mem_limit: 1g
     memswap_limit: 1g
     cpus: 1

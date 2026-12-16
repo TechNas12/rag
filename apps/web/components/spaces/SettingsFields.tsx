@@ -113,13 +113,16 @@ export function SettingsFields({ settings, errorFor }: Props) {
         </div>
         <Checkbox
           label="Sort the passages again before answering"
-          hint="The model for small jobs puts the most useful ones first. Slower, and costs a little more."
+          hint="Coming with Deep search. It doesn’t change anything yet."
           name="rerank"
           defaultChecked={search.rerank}
         />
       </Section>
 
       <Section id="deep">
+        <p className="mb-6 text-muted">
+          Deep search is still being built. Until then, every question uses Quick search.
+        </p>
         <div className="grid gap-x-4 sm:grid-cols-3">
           <Field label="Steps" hint="1 to 20." {...number("max_steps", deep.max_steps, 1, 20)} />
           <Field label="Seconds" hint="10 to 300." {...number("time_limit", deep.time_limit, 10, 300)} />

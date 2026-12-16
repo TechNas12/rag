@@ -1,10 +1,13 @@
 import asyncio
 import json
+import uuid
 
 import httpx
 import pytest
 from sqlalchemy import text
 
+from app.chat.answer import Answer
+from app.chat.models import Message
 from tests.conftest import finish_answers, streamed
 
 
@@ -242,3 +245,51 @@ async def test_no_database_connection_is_held_while_answering(ready, ask, app, p
     app.state.provider_transport = httpx.MockTransport(reply)
     await ask("How much notice?")
     assert held == [0]
+
+
+async def test_stopping_twice_still_saves(ready, ask, app, provider, monkeypatch):
+    saving, go_on = asyncio.Event(), asyncio.Event()
+    save = Answer.save
+
+    async def slow_save(self, *args):
+        saving.set()
+        await go_on.wait()
+        await save(self, *args)
+
+    monkeypatch.setattr(Answer, "save", slow_save)
+    conversation = await ask("How much notice?", wait=False)
+    message_id = uuid.UUID(conversation["messages"][1]["id"])
+    await saving.wait()
+    stops = [asyncio.create_task(app.state.runs.stop(message_id)) for _ in range(2)]
+    await asyncio.sleep(0)
+    go_on.set()
+    await asyncio.gather(*stops)
+    async with app.state.sessions() as db:
+        assert (await db.get(Message, message_id)).text == "Two months [1]."
+
+
+async def test_an_answer_cut_short_by_the_model_says_so(ready, ask, provider):
+    end = 'data: {"choices": [{"delta": {}, "finish_reason": "length"}]}\n\ndata: [DONE]\n\n'
+    provider.replies["/chat/completions"] = streamed(["Two months [1]"], end=end)
+    answer = (await ask("How much notice?"))["messages"][1]
+    assert answer["status"] == "done" and "length limit" in answer["problem"]
+
+
+async def test_an_endless_answer_is_ended(ready, ask, app, provider, monkeypatch):
+    class Endless(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            while True:
+                yield streamed(["more "], end="").content
+                await asyncio.sleep(0.01)
+
+    def reply(request):
+        if b'"stream"' in request.content:
+            headers = {"content-type": "text/event-stream"}
+            return httpx.Response(200, stream=Endless(), headers=headers)
+        return provider(request)
+
+    monkeypatch.setattr("app.chat.answer.TIME_LIMIT", 0.5)
+    app.state.provider_transport = httpx.MockTransport(reply)
+    answer = (await ask("How much notice?"))["messages"][1]
+    assert answer["status"] == "failed" and "too long" in answer["problem"]
+    assert answer["text"].startswith("more more")

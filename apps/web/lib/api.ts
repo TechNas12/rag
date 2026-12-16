@@ -55,3 +55,10 @@ function send<T>(method: string, path: string, body?: unknown): Promise<T> {
 export const post = <T = void>(path: string, body?: unknown) => send<T>("POST", path, body);
 export const patch = <T>(path: string, body: unknown) => send<T>("PATCH", path, body);
 export const remove = (path: string) => send<void>("DELETE", path);
+
+export type Document = components["schemas"]["DocumentOut"];
+export type Conversation = components["schemas"]["ConversationOut"];
+export type ConversationWithMessages = components["schemas"]["ConversationWithMessages"];
+export type Message = components["schemas"]["MessageOut"];
+export type Step = components["schemas"]["Step"];
+export type Passage = components["schemas"]["PassageOut"];

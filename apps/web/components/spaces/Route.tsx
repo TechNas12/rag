@@ -93,12 +93,22 @@ export function ModelStatus({ status }: { status: ModelState }) {
 const LENGTH = { short: "Short", balanced: "Balanced length", detailed: "Detailed" };
 
 /** The way a question will go through this space, with the models the person chose. */
-export function Route({ space, chat, embedding }: { space: Space; chat: ModelState; embedding: ModelState }) {
+export function Route({
+  space,
+  chat,
+  embedding,
+  ready,
+}: {
+  space: Space;
+  chat: ModelState;
+  embedding: ModelState;
+  ready: number;
+}) {
   const { style = "balanced", strict = true } = space.settings.answers ?? {};
   return (
     <ol className="grid lg:grid-cols-4">
       <Stop art="documents" title="Your documents">
-        <p className="text-muted">None yet</p>
+        <p className={ready ? "text-soft" : "text-muted"}>{ready ? `${ready} ready` : "None ready yet"}</p>
       </Stop>
       <Stop art="embedding" title="Embedding">
         <ModelStatus status={embedding} />

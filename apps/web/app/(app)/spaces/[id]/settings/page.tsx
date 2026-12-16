@@ -58,7 +58,8 @@ function SettingsForm({ space, connections }: { space: Space; connections: Conne
       </Link>
       <h1 className="mt-2 mb-4 text-4xl sm:text-5xl">Space settings</h1>
       <p className="mb-10 max-w-[60ch] text-lg text-soft">
-        These are saved now, and start to matter once you can add documents and ask questions.
+        Search and answer settings count from your next question. After changing the embedding model or the
+        document settings, prepare your documents again from the space’s page.
       </p>
 
       <div className="gap-10 lg:grid lg:grid-cols-[13rem_1fr]">

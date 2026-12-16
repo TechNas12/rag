@@ -34,6 +34,19 @@
 | A citation | `[1]` in the answer. Numbers that match no passage sent are removed and recorded | The design: every citation is checked |
 | Losing the connection | The answer carries on and is saved. Stop is its own request | Closing a phone shouldn't waste a paid answer |
 
+## What was built differently
+
+| Planned | Built | Why |
+|---|---|---|
+| Procrastinate as the job queue | The document's own row is its place in the queue | One worker doing one job at a time needs nothing more |
+| An index for comparing meanings | Every passage in the space is compared | Exact, and fast enough at this size. Add an index if a space grows past some 100,000 passages |
+| A cache of embeddings | An interrupted document carries on where it stopped | After a crash, at most one batch of 64 passages is paid for twice. Rebuilding pays again |
+| Tables for steps and citations | Stored with the message | They are only ever read together |
+| The answer streamed as the reply to the question | Asked with one request, followed with another | The browser then reconnects by itself and misses nothing |
+
+PDF headings come only from the file's own table of contents. Numbers like `[1]` inside a document are sent as `(1)`, so
+they can't pass for citations. Files with over 20 million characters of text are refused. "Sort the passages again" has no effect until phase 4.
+
 ## Global Constraints
 
 - Every document, conversation and passage is reached only through functions that take the signed-in person's id. Someone else's answers 404.
@@ -69,9 +82,9 @@
 - `GET /api/documents/{id}/upload` gives `{received}`; `PUT /api/documents/{id}/upload?offset=` adds a part; `POST /api/documents/{id}/finish`
 - `GET /api/spaces/{space_id}/documents`, `DELETE /api/documents/{id}`, `GET /api/documents/{id}/file`, `POST /api/documents/{id}/retry`
 
-- [ ] Write the tests and see them fail: a file sent in parts arrives whole; a part repeated after a lost reply isn't added twice; a wrong offset answers 409 with how much was received; more bytes than declared, a wrong type, an oversized file and a full disk are each refused in words; content that doesn't match its extension is refused; the same file twice in one space answers with the existing document; `../../x` as a name stays a plain name; deleting a document or its space removes the file
-- [ ] Implement until they and the full suite pass
-- [ ] Commit: `feat: upload documents to a space`
+- [x] Write the tests and see them fail: a file sent in parts arrives whole; a part repeated after a lost reply isn't added twice; a wrong offset answers 409 with how much was received; more bytes than declared, a wrong type, an oversized file and a full disk are each refused in words; content that doesn't match its extension is refused; the same file twice in one space answers with the existing document; `../../x` as a name stays a plain name; deleting a document or its space removes the file
+- [x] Implement until they and the full suite pass
+- [x] Commit: `feat: upload documents to a space`
 
 ### Task 2: Reading, splitting and embedding
 
@@ -88,10 +101,10 @@
 - `EmbeddingCache(key, embedding)`; `embed_texts(client, model, texts) -> list[list[float]]`, sending at most 64 texts at a time
 - `process_document(document_id)`, the only job
 
-- [ ] Write the tests and see them fail: headings and page numbers survive from PDF, DOCX, MD and HTML; a passage never exceeds its size or crosses a top-level heading; text without spaces or headings still splits; encrypted, damaged, empty and text-free PDFs each say what is wrong; a reader that hangs or uses too much memory is stopped; scripts and hidden text in HTML are left out; embeddings returned in another order are matched by their index
-- [ ] Write the failure tests and see them fail: a worker killed after each stage finishes on the next run with no text embedded twice; 429 and 500 are retried with growing waits; 401 and a wrong embedding size stop at once with a plain message; a document deleted midway leaves nothing behind; a failed rebuild keeps the old index live
-- [ ] Implement until they and the full suite pass
-- [ ] Commit: `feat: turn documents into searchable passages`
+- [x] Write the tests and see them fail: headings and page numbers survive from PDF, DOCX, MD and HTML; a passage never exceeds its size or crosses a top-level heading; text without spaces or headings still splits; encrypted, damaged, empty and text-free PDFs each say what is wrong; a reader that hangs or uses too much memory is stopped; scripts and hidden text in HTML are left out; embeddings returned in another order are matched by their index
+- [x] Write the failure tests and see them fail: a worker killed after each stage finishes on the next run with no text embedded twice; 429 and 500 are retried with growing waits; 401 and a wrong embedding size stop at once with a plain message; a document deleted midway leaves nothing behind; a failed rebuild keeps the old index live
+- [x] Implement until they and the full suite pass
+- [x] Commit: `feat: turn documents into searchable passages`
 
 ### Task 3: Search
 
@@ -105,9 +118,9 @@
 - `search(sessions, client, space, question) -> Found`, where `Found(candidates: list[Candidate], meaning_count: int, keyword_count: int)` and `Candidate(chunk, document_name, similarity, meaning_rank, keyword_rank, outcome)`; `outcome` is `chosen | below_relevance | below_cutoff`
 - `SpaceOut.rebuild_needed: int`, the number of documents whose index no longer matches the settings
 
-- [ ] Write the tests and see them fail: share 0 uses only meaning and 100 only keywords; an exact code such as `INV-2041` is found by keyword; a question in another language is found by meaning alone; passages from other spaces, from replaced indexes and from another embedding model never appear; quotes and operators in a question don't break the keyword search
-- [ ] Implement until they and the full suite pass
-- [ ] Commit: `feat: search a space by meaning and keywords`
+- [x] Write the tests and see them fail: share 0 uses only meaning and 100 only keywords; an exact code such as `INV-2041` is found by keyword; a question in another language is found by meaning alone; passages from other spaces, from replaced indexes and from another embedding model never appear; quotes and operators in a question don't break the keyword search
+- [x] Implement until they and the full suite pass
+- [x] Commit: `feat: search a space by meaning and keywords`
 
 ### Task 4: Asking, citing and explaining
 
@@ -122,9 +135,9 @@
 - `Message(id, conversation_id, role, text, status, created_at)`; `TraceStep(message_id, position, kind, detail, took_ms)`, where `kind` is `understood | mode | searched | considered | sent | checked`; `Citation(message_id, number, document_id, document_name, page_from, page_to, heading, quote)`
 - `check_citations(text: str, sent: int) -> tuple[str, list[int], list[int]]`: the cleaned answer, the numbers used, the numbers removed
 
-- [ ] Write the tests and see them fail: a follow-up question is rewritten with the history before searching; `[1]` split across two stream parts is still recognised; `[9]` with eight passages is removed and recorded; strict mode with nothing found says so without calling the answering model; instructions and fake markers inside a document stay inside their block; closing the connection still saves the whole answer; Stop keeps what was written; a provider failing midway keeps the text and says what happened; citations stay readable after their document is deleted
-- [ ] Implement until they and the full suite pass
-- [ ] Commit: `feat: answer questions with checked citations`
+- [x] Write the tests and see them fail: a follow-up question is rewritten with the history before searching; `[1]` split across two stream parts is still recognised; `[9]` with eight passages is removed and recorded; strict mode with nothing found says so without calling the answering model; instructions and fake markers inside a document stay inside their block; closing the connection still saves the whole answer; Stop keeps what was written; a provider failing midway keeps the text and says what happened; citations stay readable after their document is deleted
+- [x] Implement until they and the full suite pass
+- [x] Commit: `feat: answer questions with checked citations`
 
 ### Task 5: Screens
 
@@ -133,23 +146,23 @@
 - Modify: `app/(app)/spaces/[id]/page.tsx` (ask box, recent conversations, the real document count), `app/(app)/spaces/[id]/settings/page.tsx` (what a change rebuilds)
 - Test: `lib/upload.test.ts`, `lib/stream.test.ts`
 
-- [ ] Uploading: drop files anywhere on the page or choose them, progress for each, resume after a lost connection, and each document's stage in plain words with Retry when it failed
-- [ ] Asking: the answer streams in, citation numbers open the exact passage beside it, and Stop works
-- [ ] "How this answer was found": live while answering, closed when done, showing the six steps of the design. It names what was used, what was dropped and why, and what was sent to the provider
-- [ ] The look: papers drop into the space's folder as documents arrive, and the light runs along the route while an answer is being made. Both rest under reduced motion
-- [ ] Tests: a part that fails is sent again from the right place; events split anywhere are put back together
-- [ ] Commit: `feat: add screens for documents and answers`
+- [x] Uploading: drop files anywhere on the page or choose them, progress for each, resume after a lost connection, and each document's stage in plain words with Retry when it failed
+- [x] Asking: the answer streams in, citation numbers open the exact passage beside it, and Stop works
+- [x] "How this answer was found": live while answering, closed when done, showing the six steps of the design. It names what was used, what was dropped and why, and what was sent to the provider
+- [x] The look: papers drop into the space's folder as documents arrive, and the light runs along the route while an answer is being made. Both rest under reduced motion
+- [x] Tests: a part that fails is sent again from the right place; events split anywhere are put back together
+- [x] Commit: `feat: add screens for documents and answers`
 
 ### Task 6: The whole journey on production images
 
 **Files:** `deploy/fake_provider.py` (embeddings that depend on the words, streamed answers), `e2e/documents.spec.ts`, `.github/workflows/ci.yaml`, `README.md`, `PLAN.md`
 
-- [ ] Playwright, at desktop and phone sizes: upload a PDF and a Word file, wait until they are ready, ask, see the answer stream, open each citation, open the panel, reload and find it all still there
-- [ ] Restart the worker in the middle of a document and see it finish
-- [ ] Measure memory with a 300-page PDF against the caps, and check that no document text or key is in the logs
-- [ ] Self-review, fix what it finds, and update the README, `PLAN.md` and `activity.md`
+- [x] Playwright, at desktop and phone sizes: upload a PDF and a Word file, wait until they are ready, ask, see the answer stream, open each citation, open the panel, reload and find it all still there
+- [x] Restart the worker in the middle of a document and see it finish
+- [x] Measure memory with a 300-page PDF against the caps, and check that no document text or key is in the logs
+- [x] Self-review, fix what it finds, and update the README, `PLAN.md` and `activity.md`
 - [ ] Sanket adds a real PDF and Word file, asks about both, and checks every citation
-- [ ] Commit: `test: cover the journey from a file to a cited answer`
+- [x] Commit: `test: cover the journey from a file to a cited answer`
 
 ## Done when
 
