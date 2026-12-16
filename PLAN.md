@@ -40,7 +40,8 @@ searches, and can open any answer to see how it was found. It runs on the home s
 - [x] Sign-in with rate limiting
 - [x] Invites, password reset and admin routes
 - [x] Account screens in the Charcoal style
-- [ ] Production images, automated checks and README. Ask before creating the GitHub repo
+- [x] Production images, automated checks and README
+- [ ] Independent review, then merge to `main`, which publishes the images
 - [ ] Deploy to the server. Ask first
 
 ## Still to check
