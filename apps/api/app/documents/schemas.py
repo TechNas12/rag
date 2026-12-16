@@ -27,6 +27,7 @@ FileName = Annotated[
 class DocumentIn(BaseModel):
     name: FileName
     size: Annotated[int, Field(ge=1)]
+    replaces_id: uuid.UUID | None = None
 
 
 class UploadOut(BaseModel):
@@ -44,6 +45,7 @@ class DocumentOut(BaseModel):
     size: int
     status: Status
     problem: str | None
+    replaces_id: uuid.UUID | None
     passages_done: int
     passages_total: int
     # Whether questions can find it now. A document being rebuilt usually still can be.

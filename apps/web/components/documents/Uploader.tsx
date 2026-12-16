@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { uploadFile } from "@/lib/upload";
+import { ACCEPTED, uploadFile } from "@/lib/upload";
+import { useWarnOnLeave } from "@/lib/useWarnOnLeave";
 
 type Item = { key: number; name: string; share: number; problem?: string };
 
@@ -66,12 +67,7 @@ export function Uploader({ spaceId, onAdded }: { spaceId: string; onAdded: () =>
     };
   }, []);
 
-  useEffect(() => {
-    if (!sending) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
-  }, [sending]);
+  useWarnOnLeave(sending);
 
   return (
     <div>
@@ -83,7 +79,7 @@ export function Uploader({ spaceId, onAdded }: { spaceId: string; onAdded: () =>
         <input
           type="file"
           multiple
-          accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm"
+          accept={ACCEPTED}
           className="sr-only"
           onChange={({ target }) => {
             if (target.files) add(target.files);

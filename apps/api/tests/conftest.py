@@ -305,8 +305,8 @@ async def space(admin, connection) -> dict:
 def upload(admin, space):
     """Sends a whole file the way the browser does, and returns the document."""
 
-    async def send(name: str, content: bytes) -> dict:
-        body = {"name": name, "size": len(content)}
+    async def send(name: str, content: bytes, replaces: str | None = None) -> dict:
+        body = {"name": name, "size": len(content), "replaces_id": replaces}
         started = await admin.post(f"/api/spaces/{space['id']}/documents", json=body)
         assert started.status_code == 201, started.text
         path = f"/api/documents/{started.json()['id']}"

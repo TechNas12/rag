@@ -124,9 +124,20 @@ test("from a file to a cited answer", async ({ browser }) => {
     await fitsTheScreen(page, "phone-space-documents");
   });
 
+  await test.step("a replacement takes over once it is ready", async () => {
+    const buffer = makeDocx("Barbecue", ["A barbecue is never allowed."]);
+    const file = { name: "new rules.docx", mimeType: "application/octet-stream", buffer };
+    await page.getByLabel("Replace garden rules.docx").setInputFiles({ ...file, name: "song.mp3" });
+    await expect(page.getByText(/^This kind of file can't be added/)).toBeVisible();
+    await page.getByLabel("Replace garden rules.docx").setInputFiles(file);
+    await expect(button(/^new rules\.docx.*Ready, /)).toBeVisible();
+    await expect(button(/^garden rules\.docx/)).toHaveCount(0);
+    await expect(page.getByText(/^Ready, /)).toHaveCount(2);
+  });
+
   await test.step("an answer outlives its document", async () => {
-    await button(/^lease\.pdf/).click();
     await button("Delete lease.pdf").click();
+    await fitsTheScreen(page, "phone-delete-document");
     await button("Delete for good").click();
     await expect(page.getByText(/^Ready, /)).toHaveCount(1);
     await page.getByRole("link", { name: /^How much written notice/ }).click();

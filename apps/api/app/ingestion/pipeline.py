@@ -245,3 +245,17 @@ async def go_live(services: Services, job: Job, index_id: uuid.UUID) -> None:
         mine = IndexVersion.document_id == job.document_id
         await db.execute(delete(IndexVersion).where(mine, IndexVersion.id != index_id))
         await db.execute(update(IndexVersion).where(IndexVersion.id == index_id).values(live=True))
+        replaced = await replaced_by(db, job.document_id)
+        await db.execute(delete(Document).where(Document.id.in_(replaced)))
+    for document_id in replaced:
+        services.files.remove(document_id)
+
+
+async def replaced_by(db: AsyncSession, document_id: uuid.UUID) -> list[uuid.UUID]:
+    """The document this one replaces, then the one that was meant to replace, and so on."""
+    found: list[uuid.UUID] = []
+    place = document_id
+    while old := await db.scalar(select(Document.replaces_id).where(Document.id == place)):
+        found.append(old)
+        place = old
+    return found

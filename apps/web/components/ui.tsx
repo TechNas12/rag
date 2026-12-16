@@ -192,19 +192,47 @@ export function Choices({
   );
 }
 
+/** For a control that shows only an icon. Its name goes in `aria-label` and `title`. */
+export const iconLook =
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted transition hover:bg-white/10 hover:text-ink disabled:opacity-60";
+
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3.5 5.5h13M8 5.5V3.5h4v2M5 5.5l.8 11h8.4l.8-11M8.3 8.8l.3 4.8M11.7 8.8l-.3 4.8" />
+    </svg>
+  );
+}
+
 /** Asks once more, in place, before something is deleted. */
 export function DeleteButton({
   what,
   consequence,
+  icon,
   disabled,
   onDelete,
 }: {
   what: string;
   consequence: string;
+  icon?: boolean; // shows a bin instead of the word
   disabled?: boolean;
   onDelete: () => void;
 }) {
   const [asking, setAsking] = useState(false);
+  if (!asking && icon) {
+    return (
+      <button
+        type="button"
+        title="Delete"
+        aria-label={`Delete ${what}`}
+        disabled={disabled}
+        onClick={() => setAsking(true)}
+        className={`${iconLook} hover:text-alert`}
+      >
+        <TrashIcon />
+      </button>
+    );
+  }
   if (!asking) {
     return (
       <Button quiet disabled={disabled} aria-label={`Delete ${what}`} onClick={() => setAsking(true)}>

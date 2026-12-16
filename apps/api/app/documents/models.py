@@ -20,6 +20,10 @@ class Document(Base):
     kind: Mapped[str]
     size: Mapped[int] = mapped_column(BigInteger)
     sha256: Mapped[str | None]  # known once the whole file has arrived
+    # The document this one takes the place of, which stays until this one is ready.
+    replaces_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("documents.id", ondelete="SET NULL")
+    )
     # uploading, waiting, working, ready or failed
     status: Mapped[str] = mapped_column(default="uploading")
     problem: Mapped[str | None]  # why it failed, or why it is being tried again

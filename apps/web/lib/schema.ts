@@ -745,6 +745,8 @@ export interface components {
             name: string;
             /** Size */
             size: number;
+            /** Replaces Id */
+            replaces_id?: string | null;
         };
         /** DocumentOut */
         DocumentOut: {
@@ -769,6 +771,8 @@ export interface components {
             status: "uploading" | "waiting" | "working" | "ready" | "failed";
             /** Problem */
             problem: string | null;
+            /** Replaces Id */
+            replaces_id: string | null;
             /** Passages Done */
             passages_done: number;
             /** Passages Total */

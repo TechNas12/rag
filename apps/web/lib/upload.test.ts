@@ -35,20 +35,20 @@ afterEach(() => vi.unstubAllGlobals());
 test("a file is sent in parts", async () => {
   const { kept } = server();
   const shares: number[] = [];
-  await uploadFile("s", file(), (share) => shares.push(share), now);
+  await uploadFile("s", file(), (share) => shares.push(share), { wait: now });
   expect(kept()).toBe("0123456789");
   expect(shares).toEqual([4 / SIZE, 8 / SIZE, 1]);
 });
 
 test.each(["request", "reply"] as const)("a lost %s is made up for, without sending anything twice", async (what) => {
   const { kept } = server({ 3: what, 4: "request" });
-  await uploadFile("s", file(), () => {}, now);
+  await uploadFile("s", file(), () => {}, { wait: now });
   expect(kept()).toBe("0123456789");
 });
 
 test("a refusal isn't tried again", async () => {
   const fetch = vi.fn(async () => new Response('{"error":{"code":"too_large","message":"Too big."}}', { status: 413 }));
   vi.stubGlobal("fetch", fetch);
-  await expect(uploadFile("s", file(), () => {}, now)).rejects.toThrow("Too big.");
+  await expect(uploadFile("s", file(), () => {}, { wait: now })).rejects.toThrow("Too big.");
   expect(fetch).toHaveBeenCalledTimes(1);
 });

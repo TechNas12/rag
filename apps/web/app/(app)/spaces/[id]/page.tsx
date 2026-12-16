@@ -100,7 +100,7 @@ export default function SpacePage() {
           )}
           {documents.length > 0 && (
             <div className="mt-5">
-              <DocumentList documents={documents} onChange={refresh} />
+              <DocumentList spaceId={id} documents={documents} onChange={refresh} />
             </div>
           )}
         </section>

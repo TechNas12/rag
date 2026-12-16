@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { ModelPicker } from "@/components/spaces/ModelPicker";
 import { Section, SECTIONS, SettingsFields } from "@/components/spaces/SettingsFields";
 import { Button, DeleteButton, Field, FormError, TextArea } from "@/components/ui";
@@ -10,6 +10,7 @@ import { patch, remove, type Connection, type Space } from "@/lib/api";
 import { readSettings } from "@/lib/spaceForm";
 import { useLoaded } from "@/lib/useLoaded";
 import { useSubmit } from "@/lib/useSubmit";
+import { useWarnOnLeave } from "@/lib/useWarnOnLeave";
 
 export default function SpaceSettingsPage() {
   const { id } = useParams<{ id: string }>();
@@ -26,12 +27,7 @@ function SettingsForm({ space, connections }: { space: Space; connections: Conne
   const [state, setState] = useState<"same" | "changed" | "saved">("same");
   const { sending, failure, submit } = useSubmit({ name_taken: "name" });
 
-  useEffect(() => {
-    if (state !== "changed") return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
-  }, [state]);
+  useWarnOnLeave(state === "changed");
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -119,7 +119,17 @@ async def start(
         raise AppError("too_large", f"Files can be up to {settings.max_file_mb} MB.", 413)
     if files.free_bytes() - body.size < settings.min_free_gb * 1024**3:
         raise AppError("disk_full", "The server is running out of disk space.", 507)
-    document = Document(space_id=space_id, name=body.name, kind=kind, size=body.size)
+    if body.replaces_id:
+        old = await get_document(db, user_id, body.replaces_id)
+        if old.space_id != space_id or old.status == "uploading":
+            raise AppError("not_found", "The document to replace isn't in this space.", 404)
+    document = Document(
+        space_id=space_id,
+        name=body.name,
+        kind=kind,
+        size=body.size,
+        replaces_id=body.replaces_id,
+    )
     db.add(document)
     await db.commit()
     return document
