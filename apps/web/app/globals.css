@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* The Charcoal style. See docs/prototypes/style-options.html. */
+@theme {
+  --font-sans: "Instrument Sans Variable", Arial, sans-serif;
+  --color-ground: #1c1c1c;
+  --color-field: #262626;
+  --color-ink: #f1f1ef;
+  --color-muted: #b3b5ae;
+  --color-line: #383a37;
+  --color-edge: #7a7f77;
+  --color-sage: #a3bba2;
+  --color-on-sage: #161a16;
+  --color-alert: #f2b0a2;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+    color: var(--color-ink);
+  }
+  h1,
+  h2 {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sage);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
+
+@utility text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-edge);
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}

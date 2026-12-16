@@ -27,5 +27,22 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  api-e2e:
+    profiles: [e2e]
+    build:
+      context: ../apps/api
+      target: dev
+    command: ["sh", "/e2e-api.sh"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://rag:rag-local-dev@db:5432/rag_e2e
+      PUBLIC_ORIGIN: http://localhost:3011
+    ports:
+      - "127.0.0.1:8011:8010"
+    volumes:
+      - ../apps/api:/srv
+      - ./e2e-api.sh:/e2e-api.sh:ro
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   db:

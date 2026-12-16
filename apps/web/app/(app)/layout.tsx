@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui";
+import { api, ApiError, type User } from "@/lib/api";
+import { SessionContext } from "@/lib/session";
+
+export default function AppLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [user, setUser] = useState<User | null>(null);
+  const [problem, setProblem] = useState("");
+
+  useEffect(() => {
+    api<User>("/auth/me")
+      .then(setUser)
+      // When the session has ended, api() is already on its way to the sign-in page.
+      .catch((error) => {
+        if (!(error instanceof ApiError && error.status === 401)) setProblem(error.message);
+      });
+  }, []);
+
+  if (problem) {
+    return (
+      <main className="mx-auto max-w-[728px] px-6 py-24">
+        <p role="alert" className="mb-6">
+          {problem}
+        </p>
+        <Button onClick={() => location.reload()}>Try again</Button>
+      </main>
+    );
+  }
+  if (!user) return null;
+
+  const tab = (href: string, label: string) => (
+    <Link
+      href={href}
+      aria-current={pathname === href ? "page" : undefined}
+      className="inline-flex min-h-11 items-center truncate text-muted hover:text-ink aria-[current=page]:text-ink"
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <SessionContext value={user}>
+      <header className="flex min-h-16 items-center justify-between gap-6 px-6 sm:px-7">
+        <Link href="/" className="inline-flex min-h-11 items-center text-lg font-medium tracking-tight">
+          Sourcebook
+        </Link>
+        <nav aria-label="Main" className="flex min-w-0 gap-6">
+          {user.is_admin && tab("/admin", "People")}
+          {tab("/account", user.username)}
+        </nav>
+      </header>
+      <main className="mx-auto max-w-[728px] px-6 pt-10 pb-20">{children}</main>
+    </SessionContext>
+  );
+}
