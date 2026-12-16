@@ -1,0 +1,49 @@
+# Plan: self-hosted RAG workspace
+
+A private app for asking questions about your own documents. You group documents into spaces, choose how each space
+searches, and can open any answer to see how it was found. It runs on the home server and is reached over Tailscale.
+
+- Full design, with diagrams: [docs/superpowers/specs/2026-12-15-rag-workspace-design.md](docs/superpowers/specs/2026-12-15-rag-workspace-design.md)
+- Detailed tasks for phases 0 and 1: [docs/superpowers/plans/2026-12-15-phase-0-1-foundation.md](docs/superpowers/plans/2026-12-15-phase-0-1-foundation.md)
+- Server check results: [docs/phase-0-results.md](docs/phase-0-results.md)
+- Everything done so far, with times: [activity.md](activity.md)
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Stack | Next.js, FastAPI, one Postgres with pgvector, Docker Compose |
+| Models | External, through any OpenAI-compatible provider |
+| Access | Tailscale only, HTTPS port 8444 (8443 was already in use) |
+| Pictures sent to the provider | Chosen per space, off by default |
+| Development | On Sanket's PC; the server only runs finished images |
+| Laya | Skipped for now |
+| Style | Charcoal: dark grey, soft green, one reading column, sources that unfold under the answer ([prototype](docs/prototypes/style-options.html)) |
+| Name | "Sourcebook" is a placeholder |
+
+## Phases
+
+| Phase | Delivers | Status |
+|---|---|---|
+| 0. Server check | Proof that the server can run this | Done, except two checks listed below |
+| 1. Foundation | Accounts, sign-in, deployment | In progress |
+| 2. Spaces and keys | Provider connections, spaces, all settings | Not started |
+| 3. First usable version | Add text documents, ask questions, cited answers, "How this answer was found" | Not started |
+| 4. Smart search | Method chosen per document, PageIndex trees, Deep mode | Not started |
+| 5. Media | Scans, images, audio, video, timestamps | Not started |
+| 6. Finish | App API keys, evaluation report, README | Not started |
+
+## Phase 1 tasks
+
+- [x] API skeleton and database
+- [x] First account, sessions and origin check
+- [x] Sign-in with rate limiting
+- [x] Invites, password reset and admin routes
+- [x] Account screens in the Charcoal style
+- [ ] Production images, automated checks and README. Ask before creating the GitHub repo
+- [ ] Deploy to the server. Ask first
+
+## Still to check
+
+- Tailscale port 8444 sending `/` to the web app and `/api` to the API. Needs Sanket's OK, before deploying
+- PageIndex with the chosen provider. Needs a provider key, before phase 4
