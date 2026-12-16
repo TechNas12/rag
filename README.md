@@ -68,6 +68,7 @@ The password in `compose.dev.yaml` is a throwaway one for a
 database that no other computer can reach.
 
 On Windows, `dev.sh` runs the same Docker commands inside a WSL distribution named `rag-dev`.
+For daily use there, see [Run the app on your PC](docs/run-on-this-pc.md).
 
 ## Test it
 
