@@ -164,7 +164,7 @@ async def test_unknown_route_uses_error_format(client):
   - Routes: `GET /api/auth/signup-status` → `{"open": bool}`; `POST /api/auth/signup`; `GET /api/auth/me`; `POST /api/auth/logout`
   - User JSON: `{"id", "username", "email", "is_admin"}`
 
-**Rules:** trim and lowercase both names. Username matches `^[a-z0-9_-]{3,32}$`, so it can never look like an email. Password is 10–128 characters. Cookie is `__Host-rag_session` with HttpOnly, Secure, SameSite=Lax and Path=/. Sessions last 30 days and extend at most once a day.
+**Rules:** trim and lowercase both names. Username matches `^[a-z0-9_-]{3,32}$`, so it can never look like an email. Password is 8–128 characters, with no rules about which ones. Cookie is `__Host-rag_session` with HttpOnly, Secure, SameSite=Lax and Path=/. Sessions last 30 days and extend at most once a day.
 
 - [ ] **Step 1: Write the failing tests.** Helpers in `conftest.py`: `count_users()` returns the number of rows in `users`; `raw_post(client, path, json, headers)` sends a POST without the preset `Origin`.
 

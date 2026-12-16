@@ -59,9 +59,9 @@ export function NewPasswordField(props: Omit<FieldProps, "type">) {
     <Field
       type="password"
       autoComplete="new-password"
-      minLength={10}
+      minLength={8}
       maxLength={128}
-      hint="At least 10 characters."
+      hint="At least 8 characters."
       {...props}
     />
   );

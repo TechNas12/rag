@@ -26,7 +26,7 @@ def check_printable(value: str) -> str:
 
 Username = Annotated[str, BeforeValidator(normalise), AfterValidator(check_username)]
 Email = Annotated[EmailStr, BeforeValidator(normalise)]
-NewPassword = Annotated[str, Field(min_length=10, max_length=128)]
+NewPassword = Annotated[str, Field(min_length=8, max_length=128)]
 
 
 class SignupIn(BaseModel):

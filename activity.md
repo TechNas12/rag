@@ -36,3 +36,7 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 09:39:12 IST: merged to main (0c937ac); GitHub's checks passed and both images were published, publicly downloadable
 - 2026-12-16 09:41:43 IST: Sanket asked for the six small review fixes before deployment; started on branch phase-1-small-fixes
 - 2026-12-16 09:46:13 IST: made the six small review fixes; 89 API tests, 21 web tests and the browser journey on rebuilt production images pass; pushing branch phase-1-small-fixes
+- 2026-12-16 09:48:20 IST: GitHub's checks passed on phase-1-small-fixes (8dd622d); not merged yet
+- 2026-12-16 09:59:50 IST: Sanket chose to run the app on their PC and postpone hosting; confirmed it runs locally and noted it in PLAN.md
+- 2026-12-16 12:46:57 IST: the app had stopped with the previous session; started it again on this PC
+- 2026-12-16 12:51:48 IST: Sanket asked for shorter passwords: the minimum is now 8 characters instead of 10, with no rules about which ones; 93 API and 21 web tests pass

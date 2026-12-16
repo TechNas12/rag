@@ -20,6 +20,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 | Laya | Skipped for now |
 | Style | Charcoal: dark grey, soft green, one reading column, sources that unfold under the answer ([prototype](docs/prototypes/style-options.html)) |
 | Name | "Sourcebook" is a placeholder |
+| Passwords | At least 8 characters (128 at most), with no rules about which ones |
 
 ## Phases
 
@@ -42,7 +43,7 @@ searches, and can open any answer to see how it was found. It runs on the home s
 - [x] Account screens in the Charcoal style
 - [x] Production images, automated checks and README
 - [x] Independent review, then merge to `main`, which publishes the images
-- [ ] Deploy to the server. Ask first
+- [ ] Deploy to the server. Postponed by Sanket on 2026-12-16; the app runs on their PC until then. Ask first
 
 ## Still to check
 
