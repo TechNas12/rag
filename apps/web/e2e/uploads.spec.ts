@@ -66,6 +66,30 @@ test("from a file to a cited answer", async ({ browser }) => {
     await fitsTheScreen(page, "desktop-space-documents");
   });
 
+  await test.step("panels can be dragged wider, and stay that way", async () => {
+    const handle = page.getByRole("separator", { name: "Width of the documents" });
+    const panel = page.getByRole("complementary", { name: "Documents" });
+    const before = (await panel.boundingBox())!.width;
+    const { x, y, width, height } = (await handle.boundingBox())!;
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, y + height / 2, { steps: 4 });
+    await page.mouse.up();
+    await page.mouse.move(600, 300);
+    const wider = (await panel.boundingBox())!.width;
+    expect(wider).toBeGreaterThan(before + 30);
+    await page.reload();
+    await expect(panel).toBeVisible();
+    expect((await panel.boundingBox())!.width).toBe(wider);
+    await handle.press("ArrowRight");
+    expect((await panel.boundingBox())!.width).toBe(wider - 24);
+    await handle.dblclick();
+    expect((await panel.boundingBox())!.width).toBe(before);
+    // The question box sits at the bottom of the window, with a conversation open or not.
+    const box = (await page.getByLabel("Your question").boundingBox())!;
+    expect(box.y + box.height).toBeGreaterThan(DESKTOP.height - 60);
+  });
+
   await test.step("the same file isn't kept twice, and an unknown kind is refused", async () => {
     await page.getByLabel(/^Add documents/).setInputFiles([
       { name: "copy.pdf", mimeType: "application/pdf", buffer: lease },

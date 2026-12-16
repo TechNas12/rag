@@ -24,41 +24,49 @@ export default function StartPage() {
   }
 
   return (
-    <div className="workspace-scroll flex">
+    <>
       <title>{`${space.name} | Sourcebook`}</title>
-      <div className="m-auto w-full max-w-[680px] py-8 text-center">
-        <div className="mb-7 flex justify-center">
-          {/* A new key lets the papers drop in again when a document becomes ready. */}
-          <Folder key={ready} hue={hueOf(space.id)} size="clamp(0.8rem, 3vw, 1.05rem)" open enter />
-        </div>
-        <h1 className="text-4xl break-words sm:text-5xl">{space.name}</h1>
-        {space.description && (
-          <p className="mx-auto mt-3 max-w-[52ch] text-lg whitespace-pre-line text-soft">{space.description}</p>
-        )}
-        {canAsk ? (
-          <div className="mt-8 text-left">
-            <AskBox
-              placeholder={ready === 1 ? "Ask about your document" : `Ask about your ${ready} documents`}
-              onAsk={ask}
-            />
+      <div className="workspace-scroll flex">
+        <div className="m-auto w-full max-w-[680px] py-8 text-center">
+          <div className="mb-7 flex justify-center">
+            {/* A new key lets the papers drop in again when a document becomes ready. */}
+            <Folder key={ready} hue={hueOf(space.id)} size="clamp(0.8rem, 3vw, 1.05rem)" open enter />
           </div>
-        ) : (
-          <>
-            <p className="mt-5 text-lg text-soft">
-              {preparing
-                ? "Your documents are being prepared. You can ask as soon as one is ready."
-                : documents.length > 0
-                  ? "None of your documents are ready yet."
-                  : "Add a document, then ask about it here."}
-            </p>
-            <Button quiet onClick={() => show("documents")} className="workspace-narrow mt-5">
-              {documents.length > 0 ? "See your documents" : "Add a document"}
-            </Button>
-          </>
-        )}
-        <ModelTrouble states={unfit ? [chat] : [chat, embedding]} />
+          <h1 className="text-4xl break-words sm:text-5xl">{space.name}</h1>
+          {space.description && (
+            <p className="mx-auto mt-3 max-w-[52ch] text-lg whitespace-pre-line text-soft">{space.description}</p>
+          )}
+          {!canAsk && (
+            <>
+              <p className="mt-5 text-lg text-soft">
+                {preparing
+                  ? "Your documents are being prepared. You can ask as soon as one is ready."
+                  : documents.length > 0
+                    ? "None of your documents are ready yet."
+                    : "Add a document, then ask about it here."}
+              </p>
+              <Button quiet onClick={() => show("documents")} className="workspace-narrow mt-5">
+                {documents.length > 0 ? "See your documents" : "Add a document"}
+              </Button>
+            </>
+          )}
+          <ModelTrouble states={unfit ? [chat] : [chat, embedding]} />
+        </div>
       </div>
-    </div>
+      <div className="workspace-foot">
+        <AskBox
+          disabled={!canAsk}
+          placeholder={
+            !canAsk
+              ? "Ask once a document is ready"
+              : ready === 1
+                ? "Ask about your document"
+                : `Ask about your ${ready} documents`
+          }
+          onAsk={ask}
+        />
+      </div>
+    </>
   );
 }
 

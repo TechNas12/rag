@@ -67,3 +67,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 18:29:31 IST: at Sanket's request, added a delete icon to each conversation; deleting only hides it and its contents stay in the database; 305 API tests, 47 web tests and 3 browser journeys pass
 - 2026-12-16 18:38:24 IST: at Sanket's request, replaced the bar on the space page with a synopsis of its documents, saved in the database and rewritten only when they change; 311 API tests, 47 web tests and 3 browser journeys pass
 - 2026-12-16 18:50:12 IST: at Sanket's request, gave each space three panels (conversations, chat, documents with the synopsis), with side panels that slide in on a phone; 47 web tests and 3 browser journeys pass
+- 2026-12-16 18:57:28 IST: at Sanket's request, pinned the question box to the bottom, made the three panels resizable by dragging, and put each document on one line; 50 web tests and 3 browser journeys pass

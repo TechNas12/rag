@@ -150,14 +150,14 @@
   flex-shrink: 0;
   display: grid;
   place-items: end center;
-  width: 2.5rem;
-  height: 3.1rem;
-  padding-bottom: 0.3rem;
-  border-radius: 0.2rem 0.75rem 0.2rem 0.2rem;
+  width: 2.1rem;
+  height: 2.6rem;
+  padding-bottom: 0.25rem;
+  border-radius: 0.2rem 0.65rem 0.2rem 0.2rem;
   background:
-    linear-gradient(#b3b1a6, #b3b1a6) 0.4rem 0.6rem / 1rem 0.12rem no-repeat,
-    linear-gradient(#b3b1a6, #b3b1a6) 0.4rem 1rem / 1.6rem 0.12rem no-repeat,
-    linear-gradient(#b3b1a6, #b3b1a6) 0.4rem 1.4rem / 1.3rem 0.12rem no-repeat,
+    linear-gradient(#b3b1a6, #b3b1a6) 0.35rem 0.5rem / 0.8rem 0.12rem no-repeat,
+    linear-gradient(#b3b1a6, #b3b1a6) 0.35rem 0.85rem / 1.35rem 0.12rem no-repeat,
+    linear-gradient(#b3b1a6, #b3b1a6) 0.35rem 1.2rem / 1.1rem 0.12rem no-repeat,
     linear-gradient(160deg, #f3f1ea, #d9d6ca);
   color: var(--ink-of-kind, #3c5a40);
   font-size: 0.75rem;

@@ -7,10 +7,12 @@ import { useSubmit } from "@/lib/useSubmit";
 /** Where a question is typed. While an answer is being written, its button stops it. */
 export function AskBox({
   placeholder,
+  disabled,
   onAsk,
   onStop,
 }: {
   placeholder: string;
+  disabled?: boolean;
   onAsk: (question: string) => Promise<void>;
   onStop?: () => void;
 }) {
@@ -36,6 +38,7 @@ export function AskBox({
           placeholder={placeholder}
           rows={1}
           maxLength={8000}
+          disabled={disabled}
           value={text}
           onChange={({ target }) => setText(target.value)}
           onKeyDown={(event) => {
@@ -50,7 +53,7 @@ export function AskBox({
             Stop
           </Button>
         ) : (
-          <Button type="submit" disabled={sending || !text.trim()}>
+          <Button type="submit" disabled={disabled || sending || !text.trim()}>
             {sending ? "Asking…" : "Ask"}
           </Button>
         )}

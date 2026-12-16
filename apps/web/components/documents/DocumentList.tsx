@@ -10,7 +10,7 @@ import { useWarnOnLeave } from "@/lib/useWarnOnLeave";
 const size = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-/** What is happening to a document, in plain words. */
+/** What is happening to a document, in plain words. Only a ready one needs no second line. */
 function statusOf(one: Document) {
   if (one.status === "failed") return one.problem ?? "This couldn’t be prepared.";
   if (one.status === "waiting") return one.problem ? `${one.problem} Trying again soon.` : "Waiting for its turn";
@@ -50,6 +50,7 @@ function Row({ spaceId, one, replaces, onChange }: RowProps) {
   const { sending, failure, submit } = useSubmit();
   useWarnOnLeave(share !== null);
   const wrong = one.status === "failed" || (one.status === "ready" && !one.searchable);
+  const quiet = one.status === "ready" && one.searchable;
 
   const replace = (file: File) =>
     submit(async () => {
@@ -65,22 +66,23 @@ function Row({ spaceId, one, replaces, onChange }: RowProps) {
     });
 
   return (
-    <li className="sheet-in py-3">
+    <li className="sheet-in py-1.5">
       <div className="flex flex-wrap items-center gap-x-1 gap-y-3">
         <button
           type="button"
           aria-expanded={open}
+          title={one.name}
           onClick={() => setOpen(!open)}
-          className="flex min-w-0 grow basis-0 items-center gap-4 rounded-lg text-left"
+          className="flex min-h-11 min-w-0 grow basis-0 items-center gap-3 rounded-lg text-left"
         >
           <span aria-hidden className="kind" data-kind={one.kind}>
             {one.kind}
           </span>
           <span className="min-w-0 grow">
-            <span className="block font-medium break-words">{one.name}</span>
-            <span className={`block text-sm break-words ${wrong ? "text-alert" : "text-muted"}`}>{statusOf(one)}</span>
+            <span className="block truncate font-medium">{one.name}</span>
+            <span className={quiet ? "sr-only" : `block text-sm ${wrong ? "break-words text-alert" : "truncate text-muted"}`}>{statusOf(one)}</span>
             {replaces && (
-              <span className="block text-sm break-words text-muted">Replaces {replaces.name} once it’s ready</span>
+              <span className="block truncate text-sm text-muted">Replaces {replaces.name} once it’s ready</span>
             )}
             {one.status === "working" && (
               <progress
@@ -125,42 +127,46 @@ function Row({ spaceId, one, replaces, onChange }: RowProps) {
         />
       </div>
       {share !== null && (
-        <div className="mt-3 pl-14 text-sm text-muted">
+        <div className="mt-3 pl-12 text-sm text-muted">
           Sending the new file, {Math.round(share * 100)}%
           <progress aria-label="Sending the new file" value={share} className="bar mt-1.5" />
         </div>
       )}
       {failure && (
-        <p role="alert" className="mt-3 pl-14 text-sm text-alert">
+        <p role="alert" className="mt-3 pl-12 text-sm text-alert">
           {failure.message}
         </p>
       )}
-      <p role="status" className="mt-3 pl-14 text-sm text-soft empty:hidden">
+      <p role="status" className="mt-3 pl-12 text-sm text-soft empty:hidden">
         {note}
       </p>
       {open && (
-        <div className="mt-3 flex flex-wrap gap-3 pl-14">
-          {one.status === "failed" && (
-            <Button
-              disabled={sending}
-              onClick={() =>
-                submit(async () => {
-                  await post(`/documents/${one.id}/retry`);
-                  onChange();
-                })
-              }
+        <div className="mt-2 mb-2 pl-12">
+          <p className="text-sm break-words text-soft">{one.name}</p>
+          {quiet && <p className="text-sm text-muted">{statusOf(one)}</p>}
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            {one.status === "failed" && (
+              <Button
+                disabled={sending}
+                onClick={() =>
+                  submit(async () => {
+                    await post(`/documents/${one.id}/retry`);
+                    onChange();
+                  })
+                }
+              >
+                Try again
+              </Button>
+            )}
+            <a
+              href={`/api/documents/${one.id}/file`}
+              target="_blank"
+              rel="noopener"
+              className="text-link inline-flex min-h-11 items-center"
             >
-              Try again
-            </Button>
-          )}
-          <a
-            href={`/api/documents/${one.id}/file`}
-            target="_blank"
-            rel="noopener"
-            className="text-link inline-flex min-h-11 items-center"
-          >
-            {one.kind === "pdf" ? "Open" : "Download"}
-          </a>
+              {one.kind === "pdf" ? "Open" : "Download"}
+            </a>
+          </div>
         </div>
       )}
     </li>

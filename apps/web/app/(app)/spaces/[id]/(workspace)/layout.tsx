@@ -1,11 +1,13 @@
 "use client";
 
 import { useParams, usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, FormError } from "@/components/ui";
 import { ConversationsPanel } from "@/components/workspace/ConversationsPanel";
 import { DocumentsPanel } from "@/components/workspace/DocumentsPanel";
+import { ResizeHandle } from "@/components/workspace/ResizeHandle";
 import type { Connection, Conversation, Space } from "@/lib/api";
+import { fit, readWidths, resize, saveWidths, type Panel } from "@/lib/panelWidths";
 import { useDocuments } from "@/lib/useDocuments";
 import { useLoaded } from "@/lib/useLoaded";
 import { WorkspaceContext, type Side } from "@/lib/workspace";
@@ -20,6 +22,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const conversations = useLoaded<Conversation[]>(`/spaces/${id}/conversations`);
   const { documents, refresh, problem } = useDocuments(id);
   const { open, show, close } = useSidePanels();
+  const { widths, windowWidth, change } = usePanelWidths();
 
   if (!space.data || !connections.data || !conversations.data || !documents) {
     return (
@@ -40,10 +43,20 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         show,
       }}
     >
-      <div className="workspace">
+      <div
+        className="workspace"
+        style={{ "--left": `${widths.left}px`, "--right": `${widths.right}px` } as CSSProperties}
+      >
         <SidePanel side="conversations" label="Conversations" open={open} onClose={close}>
           <ConversationsPanel />
         </SidePanel>
+        <ResizeHandle
+          panel="left"
+          label="Width of the conversations"
+          widths={widths}
+          windowWidth={windowWidth}
+          onResize={(width) => change("left", width)}
+        />
 
         <div inert={open !== null} className="workspace-middle">
           <div className="workspace-switches">
@@ -57,6 +70,13 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           {children}
         </div>
 
+        <ResizeHandle
+          panel="right"
+          label="Width of the documents"
+          widths={widths}
+          windowWidth={windowWidth}
+          onResize={(width) => change("right", width)}
+        />
         <SidePanel side="documents" label="Documents" open={open} onClose={close}>
           <FormError>{problem}</FormError>
           <DocumentsPanel />
@@ -65,6 +85,24 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       </div>
     </WorkspaceContext>
   );
+}
+
+/** The widths chosen in this browser, as far as the window has room for them. */
+function usePanelWidths() {
+  const [chosen, setChosen] = useState(readWidths);
+  const [windowWidth, setWindowWidth] = useState(() => (typeof window === "undefined" ? 1280 : innerWidth));
+  useEffect(() => {
+    const measure = () => setWindowWidth(innerWidth);
+    addEventListener("resize", measure);
+    return () => removeEventListener("resize", measure);
+  }, []);
+  const widths = fit(chosen, windowWidth);
+  function change(panel: Panel, width: number) {
+    const next = resize(widths, panel, width, windowWidth);
+    setChosen(next);
+    saveWidths(next);
+  }
+  return { widths, windowWidth, change };
 }
 
 /** Which side panel has been slid in. Only narrow screens use this; wide ones show both. */

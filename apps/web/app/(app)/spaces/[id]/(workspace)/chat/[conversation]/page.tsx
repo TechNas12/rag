@@ -84,7 +84,7 @@ function Chat({ conversationId }: { conversationId: string }) {
           </div>
         </div>
       </div>
-      <div className="mx-auto w-full max-w-[760px] px-4 pt-2 pb-4">
+      <div className="workspace-foot">
         <AskBox
           placeholder="Ask a follow-up"
           onAsk={async (text) => {
