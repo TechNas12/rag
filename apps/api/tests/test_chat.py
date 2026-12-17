@@ -79,8 +79,11 @@ async def test_an_answer_is_cited_and_explained(ready, ask, provider):
     assert "Use only what the passages say" in sent["messages"][0]["content"]
 
 
-async def test_the_answer_can_be_followed_from_any_point(admin, ready, ask, app, provider):
+async def test_the_answer_can_be_followed_from_any_point(
+    admin, ready, ask, app, provider, monkeypatch
+):
     hold = asyncio.Event()
+    connected = asyncio.Event()
 
     async def slowly(request):
         if b'"stream"' in request.content:
@@ -92,11 +95,21 @@ async def test_the_answer_can_be_followed_from_any_point(admin, ready, ask, app,
     answer = conversation["messages"][1]
     assert answer["status"] == "writing"
     path = f"/api/messages/{answer['id']}/events"
-    following = asyncio.create_task(admin.get(path))
     again = await admin.post(
         f"/api/conversations/{conversation['id']}/messages", json={"text": "And rent?"}
     )
     assert again.json()["error"]["code"] == "still_writing"
+
+    find = app.state.runs.get
+
+    def find_and_tell(message_id):
+        connected.set()
+        return find(message_id)
+
+    monkeypatch.setattr(app.state.runs, "get", find_and_tell)
+    following = asyncio.create_task(admin.get(path))
+    async with asyncio.timeout(10):
+        await connected.wait()  # or the answer may be finished before anyone follows it
     hold.set()
     reply = await following
     assert reply.headers["content-type"].startswith("text/event-stream")

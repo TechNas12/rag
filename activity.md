@@ -75,3 +75,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 19:38:45 IST: wrote docs/run-on-this-pc.md so Sanket can start, stop and update the app; tested its start, restart, logs, build and database update commands, then left the app stopped
 - 2026-12-17 17:18:54 IST: at Sanket's request, turned off the GitHub checks on pull requests and branches; the tests and image build now run only on main. The API tests currently fail on GitHub but pass on this PC, cause not found yet
 - 2026-12-17 17:20:05 IST: at Sanket's request, moved main forward to the latest code and pushed it
+- 2026-12-17 17:31:36 IST: fixed the API test that failed only on GitHub: the answer could finish before the test started following it. The app itself was right. Reproduced it, then all 311 tests pass; pushed to main
