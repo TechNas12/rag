@@ -74,3 +74,4 @@ Entries before 2026-12-16 07:53 were filled in later from the commit history, so
 - 2026-12-16 19:30:21 IST: Sanket asked for hosting on the server without containers, with checks on every pull request and automatic deployment; read the current checks and looked at the server read-only, changing nothing
 - 2026-12-16 19:38:45 IST: wrote docs/run-on-this-pc.md so Sanket can start, stop and update the app; tested its start, restart, logs, build and database update commands, then left the app stopped
 - 2026-12-17 17:18:54 IST: at Sanket's request, turned off the GitHub checks on pull requests and branches; the tests and image build now run only on main. The API tests currently fail on GitHub but pass on this PC, cause not found yet
+- 2026-12-17 17:20:05 IST: at Sanket's request, moved main forward to the latest code and pushed it
