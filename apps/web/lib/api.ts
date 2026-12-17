@@ -5,6 +5,11 @@ export type User = components["schemas"]["UserOut"];
 export type Invite = components["schemas"]["InviteOut"];
 export type SecretLink = components["schemas"]["LinkOut"];
 export type SignupStatus = components["schemas"]["SignupStatus"];
+export type Connection = components["schemas"]["ConnectionOut"];
+export type CheckResult = components["schemas"]["CheckResult"];
+export type Space = components["schemas"]["SpaceOut"];
+export type SpaceSettings = components["schemas"]["SpaceSettings"];
+export type SpaceModels = components["schemas"]["SpaceModels"];
 
 export class ApiError extends Error {
   constructor(
@@ -38,11 +43,23 @@ export async function api<T = void>(path: string, init?: RequestInit): Promise<T
   throw new ApiError(body.error.code, body.error.message, response.status);
 }
 
-export function post<T = void>(path: string, body?: unknown): Promise<T> {
-  if (body === undefined) return api<T>(path, { method: "POST" });
+function send<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (body === undefined) return api<T>(path, { method });
   return api<T>(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
 }
+
+export const post = <T = void>(path: string, body?: unknown) => send<T>("POST", path, body);
+export const patch = <T>(path: string, body: unknown) => send<T>("PATCH", path, body);
+export const remove = (path: string) => send<void>("DELETE", path);
+
+export type Document = components["schemas"]["DocumentOut"];
+export type Conversation = components["schemas"]["ConversationOut"];
+export type ConversationWithMessages = components["schemas"]["ConversationWithMessages"];
+export type Message = components["schemas"]["MessageOut"];
+export type Step = components["schemas"]["Step"];
+export type Passage = components["schemas"]["PassageOut"];
+export type Synopsis = components["schemas"]["SynopsisOut"];

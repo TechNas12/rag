@@ -22,6 +22,8 @@ services:
     environment: &env
       DATABASE_URL: postgresql+psycopg://rag:rag-local-dev@db:5432/rag
       PUBLIC_ORIGIN: http://localhost:3011
+      MASTER_KEY: "0000000000000000000000000000000000000000000000000000000000000000" # not for real use
+      MIN_FREE_GB: 1
     depends_on:
       db: { condition: service_healthy }
   api:
@@ -30,8 +32,23 @@ services:
       context: ../apps/api
       target: prod
     environment: *env
+    volumes: ["files:/data"]
     mem_limit: 448m
     memswap_limit: 448m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  worker:
+    image: rag-api:test
+    pull_policy: never
+    command: ["python", "-m", "app.worker"]
+    environment: *env
+    volumes: ["files:/data"]
+    healthcheck:
+      test: ["CMD", "true"] # it has no address to ask, and its container stops when it does
+      interval: 2s
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1
     depends_on:
       migrate: { condition: service_completed_successfully }
   web:
@@ -41,6 +58,16 @@ services:
       target: prod
     mem_limit: 256m
     memswap_limit: 256m
+  provider:
+    image: rag-api:test
+    pull_policy: never
+    command: ["python", "/fake_provider.py"]
+    volumes: ["./fake_provider.py:/fake_provider.py:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 9000), 2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
   proxy:
     image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
     command:
@@ -53,8 +80,11 @@ services:
     depends_on:
       api: { condition: service_healthy }
       web: { condition: service_healthy }
+      provider: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3011/api/health"]
       interval: 2s
       timeout: 3s
       retries: 30
+volumes:
+  files:

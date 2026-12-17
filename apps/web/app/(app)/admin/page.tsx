@@ -3,18 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { SecretLink, when } from "@/components/SecretLink";
 import { Button, FormError } from "@/components/ui";
-import { api, post, type Invite, type SecretLink as Link, type User } from "@/lib/api";
+import { api, post, remove, type Invite, type SecretLink as Link, type User } from "@/lib/api";
 import { useUser } from "@/lib/session";
 import { useSubmit } from "@/lib/useSubmit";
 
 export default function PeoplePage() {
   const me = useUser();
   return (
-    <>
+    <div className="panel mx-auto max-w-[728px] p-6 sm:p-10">
       <title>People | Sourcebook</title>
       <h1 className="mb-10 text-3xl">People</h1>
       {me.is_admin ? <People me={me} /> : <p>Only the admin can manage people.</p>}
-    </>
+    </div>
   );
 }
 
@@ -47,7 +47,7 @@ function People({ me }: { me: User }) {
 
   const cancel = (id: string) =>
     submit(async () => {
-      await api(`/admin/invites/${id}`, { method: "DELETE" });
+      await remove(`/admin/invites/${id}`);
       if (newInvite?.id === id) setNewInvite(null);
       await load();
     });

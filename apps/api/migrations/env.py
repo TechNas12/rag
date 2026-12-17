@@ -1,7 +1,13 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-import app.auth.models  # noqa: F401  registers the tables
+import app.auth.models
+import app.chat.models
+import app.connections.models
+import app.documents.index_models
+import app.documents.models
+import app.spaces.models
+import app.synopsis.models  # noqa: F401  these imports register the tables
 from app.config import Settings
 from app.db import Base
 

@@ -15,7 +15,7 @@ COPY . .
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8010", "--reload"]
 
 FROM base AS prod
-RUN useradd --system --uid 10001 --no-create-home app
+RUN useradd --system --uid 10001 --no-create-home app && install -d -o app /data
 COPY --from=deps /opt/venv /opt/venv
 COPY alembic.ini ./
 COPY migrations ./migrations

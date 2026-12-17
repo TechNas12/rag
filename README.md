@@ -3,7 +3,7 @@
 A private, self-hosted app for asking questions about your own documents. You group documents into spaces, choose how
 each space searches, and can open any answer to see how it was found.
 
-**Status:** in development. Accounts work today. Spaces, documents and answers are designed but not built yet; see
+**Status:** in development. Accounts, AI providers, spaces, text documents and cited answers work today. Deep search and media come next; see
 [the plan](PLAN.md).
 
 ## What works now
@@ -12,6 +12,12 @@ each space searches, and can open any answer to see how it was found.
 - Accounts with a username and email. The first account is the admin, and everyone after it needs an invite link.
 - Sign in with either name, with a limit on repeated wrong passwords.
 - One-time password reset links, made by the admin. There is no mail server to run.
+- AI providers: save a key for OpenRouter, OpenAI, Anthropic, Gemini or any OpenAI-compatible address, and check what
+  each model can do. Keys are stored encrypted, and only the last 4 characters are ever shown again.
+- Spaces, each with its own models and settings for search, answers, documents and privacy.
+- PDF, Word, Markdown, text and HTML files, split by heading and searched by meaning and keywords together.
+- Answers that cite the exact passages they came from. Citations that point to nothing are removed.
+- "How this answer was found": the recorded steps of each answer, down to what was sent and where.
 - Every change must come from the app's own address, and sessions live on the server, so they can be ended at any time.
 
 ## How it fits together
@@ -24,7 +30,7 @@ flowchart LR
   A --> P[(Postgres with pgvector)]
 ```
 
-Later phases add a worker that reads documents, and an external AI provider for answers. One Postgres holds accounts,
+A worker prepares documents one at a time, and an external AI provider writes the answers. One Postgres holds accounts,
 vectors, keyword search and the job queue, because the whole app has to fit beside other services on a small home server.
 
 | Folder | Contents |
@@ -37,6 +43,9 @@ vectors, keyword search and the job queue, because the whole app has to fit besi
 ## Run it on your computer
 
 You need Docker, Node 22 or newer, and nothing else listening on ports 3010 and 8010.
+
+Before saving a real provider key, put your own master key in `deploy/.env`, as a line like `MASTER_KEY=...` with 64 hex
+characters from `openssl rand -hex 32`. Keep a copy: if it is lost, the saved provider keys must be entered again.
 
 ```sh
 docker compose -f deploy/compose.dev.yaml up --build -d
@@ -59,6 +68,7 @@ The password in `compose.dev.yaml` is a throwaway one for a
 database that no other computer can reach.
 
 On Windows, `dev.sh` runs the same Docker commands inside a WSL distribution named `rag-dev`.
+For daily use there, see [Run the app on your PC](docs/run-on-this-pc.md).
 
 ## Test it
 

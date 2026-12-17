@@ -1,0 +1,120 @@
+/* What the model writes. */
+.prose {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  & > * + * {
+    margin-top: 0.9em;
+  }
+  & :is(h1, h2, h3, h4) {
+    margin-top: 1.4em;
+    font-size: 1.15em;
+    font-weight: 600;
+  }
+  & > :first-child {
+    margin-top: 0;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & :is(ul, ol) {
+    padding-left: 1.4em;
+  }
+  & li + li {
+    margin-top: 0.35em;
+  }
+  & code {
+    font-size: 0.9em;
+  }
+  & pre {
+    overflow-x: auto;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: rgb(0 0 0 / 0.45);
+  }
+  & table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  & :is(th, td) {
+    padding: 0.4rem 0.9rem 0.4rem 0;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  & blockquote {
+    padding-left: 1rem;
+    border-left: 2px solid var(--color-edge);
+  }
+}
+
+/* A citation looks like the marked passages on the pages. The larger ::after makes it easy to press. */
+.cite {
+  position: relative;
+  margin-inline: 0.15em;
+  padding: 0 0.45em;
+  border-radius: 0.35em;
+  background: #c3dcc0;
+  color: #17201a;
+  font-size: 0.8em;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+  transition: background 0.15s;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.6em -0.2em;
+  }
+  &:hover {
+    background: #fff;
+  }
+}
+
+/* The passage is paper, like the document it comes from. */
+.passage {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  max-height: 75dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: linear-gradient(165deg, #f3f1ea, #dfdccf);
+  color: #22261f;
+  box-shadow: 0 -20px 60px rgb(0 0 0 / 0.6);
+  outline: none;
+}
+.passage-text {
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.5rem;
+  background: rgb(195 220 192 / 0.75);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* On a wide screen it lies over the documents it comes from. */
+@media (width >= 1100px) {
+  .passage {
+    inset: 4.8125rem 0.75rem 0.75rem auto;
+    width: var(--right);
+    max-height: none;
+    border-radius: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .passage {
+    animation: lift 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}

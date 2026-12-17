@@ -30,7 +30,7 @@ export default function AccountPage() {
   const { failure, sending } = password;
   const errorFor = (field: string) => (failure?.field === field ? failure.message : undefined);
   return (
-    <>
+    <div className="panel mx-auto max-w-[728px] p-6 sm:p-10">
       <title>Account | Sourcebook</title>
       <h1 className="mb-2 text-3xl">{user.username}</h1>
       <p className="mb-12 break-words text-muted">{user.email}</p>
@@ -71,6 +71,6 @@ export default function AccountPage() {
           Sign out
         </Button>
       </div>
-    </>
+    </div>
   );
 }

@@ -11,7 +11,7 @@ const primary =
 export default async function LandingPage() {
   const signedIn = (await cookies()).has(SESSION_COOKIE);
   return (
-    <div className="[--color-ground:#000]">
+    <div className="contents">
       <div aria-hidden className="night fixed inset-0 -z-10" />
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 bg-linear-to-b from-black via-black/70 to-transparent pb-6">
         <div className="flex min-h-16 items-center justify-between px-6 *:pointer-events-auto sm:px-10">
