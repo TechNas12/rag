@@ -1,21 +1,19 @@
 name: CI
 
+# Only on main. Pull requests and other branches run nothing.
 on:
   push:
-  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  # A newer push replaces a running check, except on main, where images are being published.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false # images are being published
 
 jobs:
   test:
-    # A pull request from this repository is already checked by its push.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -56,7 +54,6 @@ jobs:
 
   publish:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

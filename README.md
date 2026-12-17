@@ -90,7 +90,8 @@ docker compose -f ../../deploy/compose.test.yaml down
 
 The browser journey starts from an empty database, so run `down` before repeating it.
 
-GitHub Actions runs all of this on every push. On `main` it also publishes both images, tagged with the commit.
+GitHub Actions runs all of this on `main` only, then publishes both images, tagged with the commit. Pull requests and other
+branches run nothing, so test before merging.
 
 ## Read more
 
